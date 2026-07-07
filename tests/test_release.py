@@ -12,12 +12,23 @@ from src.validate_data import validate
 ROOT = Path(__file__).resolve().parent.parent
 
 
-def test_pipeline_runs_and_validates():
-    """Exercises README's `python -m src.analyze` path in-process."""
+def test_pipeline_runs_and_validates(tmp_path, monkeypatch):
+    """Exercises README's `python -m src.analyze` path in-process.
+
+    Pipeline output paths are redirected to tmp_path so running the test
+    suite never overwrites the shipped dataset in data/ (test isolation).
+    """
+    monkeypatch.setattr(config, "RAW_FILE", tmp_path / "raw.csv")
+    monkeypatch.setattr(config, "CLEANED_FILE", tmp_path / "cleaned.csv")
+    monkeypatch.setattr(config, "FINAL_FILE", tmp_path / "final.csv")
+    monkeypatch.setattr(config, "INDUSTRY_SCORE_FILE", tmp_path / "industry_scores.csv")
+    monkeypatch.setattr(config, "SKILL_DEMAND_FILE", tmp_path / "skill_demand.csv")
     df = analyze.run_pipeline(skip_collect=False, n=120)
     assert len(df) == 120
     assert validate(df) == []
     assert bool(pd.Series(df["is_sample_data"]).astype(bool).all())
+    assert (tmp_path / "final.csv").exists()
+    assert (tmp_path / "industry_scores.csv").exists()
 
 
 def test_final_dataset_loads_and_passes():
