@@ -82,6 +82,8 @@ Ranking & Scores tab (documented scoring formula, filter-aware):
 
 ## How To Run
 
+Người mới hoàn toàn (chưa từng dùng Python/terminal): xem hướng dẫn từng bước bằng tiếng Việt tại [`docs/HUONG_DAN_SU_DUNG.md`](docs/HUONG_DAN_SU_DUNG.md).
+
 Install dependencies:
 
 ```bash
