@@ -1,0 +1,41 @@
+industry,skill,count,share_in_industry
+Customer Service,excel,53,0.275
+Customer Service,crm,49,0.254
+Customer Service,communication,47,0.244
+Customer Service,english,44,0.228
+Design,illustrator,66,0.234
+Design,figma,56,0.199
+Design,canva,54,0.191
+Design,ui design,54,0.191
+Design,photoshop,52,0.184
+Finance & Accounting,excel,60,0.224
+Finance & Accounting,accounting,55,0.205
+Finance & Accounting,misa,55,0.205
+Finance & Accounting,sql,51,0.19
+Finance & Accounting,english,47,0.175
+Human Resources,communication,51,0.251
+Human Resources,english,51,0.251
+Human Resources,recruitment,51,0.251
+Human Resources,excel,50,0.246
+Information Technology,javascript,41,0.158
+Information Technology,python,40,0.154
+Information Technology,linux,39,0.15
+Information Technology,java,37,0.142
+Information Technology,sql,37,0.142
+Information Technology,docker,35,0.135
+Information Technology,git,31,0.119
+Logistics,excel,65,0.259
+Logistics,english,64,0.255
+Logistics,logistics,62,0.247
+Logistics,sql,60,0.239
+Marketing,facebook ads,60,0.193
+Marketing,content writing,55,0.177
+Marketing,seo,53,0.17
+Marketing,canva,51,0.164
+Marketing,excel,48,0.154
+Marketing,google analytics,44,0.141
+Sales,crm,55,0.213
+Sales,excel,52,0.202
+Sales,english,51,0.198
+Sales,negotiation,51,0.198
+Sales,communication,49,0.19

@@ -1,0 +1,16 @@
+# Pinned to the versions the project was tested with (RCT-010).
+# Fresh `pip install -r requirements.txt` should reproduce the QA environment.
+
+# Core
+pandas>=2.0,<4
+numpy>=1.24,<3
+
+# Dashboard — app uses width="stretch" (Streamlit >= 1.59 API). Pin min tested.
+streamlit>=1.59,<2
+
+# Notebooks
+jupyter>=1.0
+matplotlib>=3.7
+
+# Tests
+pytest>=7.4

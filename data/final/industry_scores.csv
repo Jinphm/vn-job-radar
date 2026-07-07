@@ -1,0 +1,9 @@
+rank,industry,n_postings,median_salary,disclosure_rate,demand_score,pay_score,transparency_score,score
+1,Marketing,82,12.3,0.768,100.0,33.3,76.8,73.2
+2,Information Technology,72,16.5,0.736,44.4,100.0,73.6,68.3
+3,Logistics,80,12.6,0.6,88.9,38.1,60.0,66.8
+4,Design,79,12.2,0.671,83.3,32.5,67.1,63.1
+5,Finance & Accounting,75,12.8,0.68,61.1,42.1,68.0,55.5
+6,Sales,77,11.2,0.636,72.2,15.9,63.6,51.2
+7,Human Resources,71,11.9,0.662,38.9,27.0,66.2,38.8
+8,Customer Service,64,10.2,0.562,0.0,0.0,56.2,8.4
