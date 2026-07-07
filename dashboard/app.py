@@ -1,5 +1,8 @@
 """VN Job Radar dashboard.
 
+Giao dien tieng Viet, phong cach "catalog 1996": khung den, the mau phang,
+goc vuong, tem sticker. Bar chart nam ngang de ten nhom doc duoc.
+
 Run locally:
     streamlit run dashboard/app.py
 """
@@ -13,6 +16,7 @@ from datetime import date
 from pathlib import Path
 from typing import Iterable
 
+import altair as alt
 import pandas as pd
 
 os.environ.setdefault("STREAMLIT_BROWSER_GATHER_USAGE_STATS", "false")
@@ -35,49 +39,97 @@ st.set_page_config(
 )
 
 DISCLAIMER = (
-    "Synthetic sample data for product and pipeline demo. "
-    "Do not use the current numbers as market evidence."
+    "Dữ liệu mẫu tổng hợp, chỉ dùng để demo sản phẩm và pipeline. "
+    "Không dùng các con số hiện tại làm bằng chứng thị trường."
 )
 FOOTER_DISCLAIMER = (
-    "Figures are estimated from job-posting data and are not official career, "
-    "salary, or labor-market advice."
+    "Các con số được ước lượng từ dữ liệu tin tuyển dụng và không phải "
+    "tư vấn chính thức về nghề nghiệp, lương hay thị trường lao động."
 )
+
+# --- Retro catalog palette (flat fills, sharp corners) ----------------------
+INK = "#000000"
+CANVAS = "#ffffff"
+RED = "#e91d2a"          # reserved: SAMPLE warning panel + theme accent only
+YELLOW = "#fcc20f"       # sticker yellow (SAMPLE badge)
+LINK_BLUE = "#0000ee"
+GRID = "#eceadf"
+
+# 8 catalog tints — one per industry, reused across every chart and card.
+INDUSTRY_TINTS = {
+    "Information Technology": "#8c9ae0",  # periwinkle
+    "Marketing": "#d77a7a",               # salmon
+    "Sales": "#e6915d",                   # peach
+    "Finance & Accounting": "#8e8a25",    # olive
+    "Human Resources": "#b3bd95",         # sage
+    "Design": "#9ab6c8",                  # sky
+    "Customer Service": "#a5b8c0",        # steel
+    "Logistics": "#c0d4a7",               # lime
+}
+FALLBACK_TINT = "#a5b8c0"
+CARD_TINTS = list(INDUSTRY_TINTS.values())
+
+
+def industry_color(name: object) -> str:
+    return INDUSTRY_TINTS.get(str(name), FALLBACK_TINT)
 
 
 def inject_css() -> None:
     st.markdown(
         """
         <style>
+        /* ---- page frame: the literal black border around everything ---- */
+        .stApp {
+            border: 8px solid #000000;
+            background: #ffffff;
+        }
         .block-container {
             max-width: 1280px;
-            padding-top: 1.25rem;
+            padding-top: 2.4rem;
             padding-bottom: 2rem;
         }
+        /* ---- type: chunky sans display, serif body ---- */
+        html, body, .stApp, .stMarkdown p, .stMarkdown li {
+            font-family: "Times New Roman", Times, serif;
+        }
+        h1, h2, h3, h4, h5, h6 {
+            font-family: "Arial Black", "Arial Bold", Arial, sans-serif;
+            font-weight: 900 !important;
+            text-transform: uppercase;
+            letter-spacing: 0;
+            color: #000000;
+        }
+        a, a:visited { color: #0000ee !important; text-decoration: underline; }
+        /* ---- hero: black top banner ---- */
         .hero {
-            background: linear-gradient(135deg, #ffffff 0%, #eefbf7 100%);
-            border: 1px solid #d7e6e2;
-            border-radius: 8px;
-            padding: 1.35rem 1.5rem;
-            margin-bottom: 1rem;
+            background: #000000;
+            border: none;
+            border-radius: 0;
+            padding: 1.15rem 1.4rem 1.05rem;
+            margin-bottom: 0.9rem;
+            position: relative;
         }
         .eyebrow {
-            color: #0f766e;
-            font-size: 0.78rem;
+            color: #fcc20f;
+            font-family: Helvetica, Arial, sans-serif;
+            font-size: 0.75rem;
             font-weight: 700;
-            letter-spacing: 0.08em;
+            letter-spacing: 0.14em;
             text-transform: uppercase;
-            margin-bottom: 0.25rem;
+            margin-bottom: 0.2rem;
         }
         .hero h1 {
-            color: #111827;
-            font-size: 2.15rem;
-            line-height: 1.15;
-            margin: 0 0 0.35rem;
+            color: #ffffff !important;
+            font-family: "Arial Black", Arial, sans-serif;
+            font-size: 2.3rem;
+            line-height: 1.0;
+            margin: 0 0 0.4rem;
+            text-transform: uppercase;
         }
         .hero p {
-            color: #374151;
+            color: #f2efe9;
             font-size: 1.02rem;
-            margin: 0 0 0.85rem;
+            margin: 0 0 0.8rem;
             max-width: 860px;
         }
         .badge-row {
@@ -87,83 +139,144 @@ def inject_css() -> None:
             gap: 0.5rem;
         }
         .badge, .pill {
-            border-radius: 999px;
+            border-radius: 0;
             display: inline-block;
-            font-size: 0.78rem;
+            font-family: Helvetica, Arial, sans-serif;
+            font-size: 0.76rem;
             font-weight: 700;
-            padding: 0.28rem 0.65rem;
+            padding: 0.26rem 0.6rem;
+            text-transform: uppercase;
         }
         .badge.sample {
-            background: #fff7ed;
-            border: 1px solid #fdba74;
-            color: #9a3412;
+            background: #fcc20f;
+            border: 1px solid #000000;
+            box-shadow: 2px 2px 0 #ffffff;
+            color: #000000;
+            transform: rotate(-2deg);
         }
         .badge.real {
-            background: #ecfdf5;
-            border: 1px solid #86efac;
-            color: #166534;
+            background: #c0d4a7;
+            border: 1px solid #000000;
+            color: #000000;
         }
         .badge.mixed {
-            background: #fefce8;
-            border: 1px solid #fde047;
-            color: #854d0e;
+            background: #e6915d;
+            border: 1px solid #000000;
+            color: #000000;
         }
         .pill {
-            background: #f4f7f6;
-            border: 1px solid #dbe5e2;
-            color: #374151;
+            background: #ffffff;
+            border: 1px solid #000000;
+            color: #000000;
+            text-transform: none;
+            font-family: "Times New Roman", Times, serif;
+            font-weight: 400;
         }
+        /* ---- red CTA panel: one per page, reserved for the SAMPLE warning ---- */
+        .cta-red {
+            background: #e91d2a;
+            border: 1px solid #000000;
+            border-radius: 0;
+            color: #fff8e1;
+            font-size: 1.0rem;
+            line-height: 1.5;
+            margin: 0 0 1rem;
+            padding: 0.85rem 1rem;
+        }
+        .cta-red strong { color: #ffffff; }
+        /* ---- ribbon cards: white title bar + tinted body, 1px ink border ---- */
         .metric-card, .insight-card, .rec-card {
             background: #ffffff;
-            border: 1px solid #dfe7e4;
-            border-radius: 8px;
-            box-shadow: 0 1px 2px rgba(17, 24, 39, 0.04);
+            border: 1px solid #000000;
+            border-radius: 0;
+            box-shadow: none;
             height: 100%;
-            padding: 1rem;
+            padding: 0;
         }
-        .metric-label {
-            color: #4b5563;
-            font-size: 0.82rem;
+        .metric-label, .card-title {
+            background: #ffffff;
+            border-bottom: 1px solid #000000;
+            color: #000000;
+            font-family: Helvetica, Arial, sans-serif;
+            font-size: 0.78rem;
             font-weight: 700;
-            margin-bottom: 0.35rem;
+            margin: 0;
+            padding: 0.4rem 0.7rem;
+            text-transform: uppercase;
         }
         .metric-value {
-            color: #111827;
-            font-size: 1.55rem;
-            font-weight: 800;
+            color: #000000;
+            font-family: "Arial Black", Arial, sans-serif;
+            font-size: 1.5rem;
+            font-weight: 900;
             line-height: 1.1;
-            margin-bottom: 0.25rem;
+            padding: 0.5rem 0.7rem 0.1rem;
         }
         .metric-help, .card-body {
-            color: #5b6570;
-            font-size: 0.84rem;
+            color: #1a1a1a;
+            font-size: 0.86rem;
             line-height: 1.42;
+            padding: 0.15rem 0.7rem 0.6rem;
         }
-        .card-title {
-            color: #111827;
-            font-size: 0.96rem;
-            font-weight: 800;
-            margin-bottom: 0.4rem;
-        }
+        .card-body { padding-top: 0.5rem; }
+        /* tinted card bodies (set per-card inline via class tint-N) */
+        .tint-0 .metric-value, .tint-0 .metric-help, .tint-0 .card-body { background: #dfe3f5; }
+        .tint-1 .metric-value, .tint-1 .metric-help, .tint-1 .card-body { background: #f0d3d3; }
+        .tint-2 .metric-value, .tint-2 .metric-help, .tint-2 .card-body { background: #f5ddca; }
+        .tint-3 .metric-value, .tint-3 .metric-help, .tint-3 .card-body { background: #e3e2c4; }
+        .tint-4 .metric-value, .tint-4 .metric-help, .tint-4 .card-body { background: #e2e7d3; }
+        .tint-5 .metric-value, .tint-5 .metric-help, .tint-5 .card-body { background: #dbe6ec; }
+        .tint-6 .metric-value, .tint-6 .metric-help, .tint-6 .card-body { background: #e0e8ea; }
+        .tint-7 .metric-value, .tint-7 .metric-help, .tint-7 .card-body { background: #e4eeda; }
         .summary-callout {
-            background: #f5fbf8;
-            border: 1px solid #cfe8df;
-            border-radius: 8px;
-            color: #163d35;
-            line-height: 1.48;
+            background: #e2e7d3;
+            border: 1px solid #000000;
+            border-radius: 0;
+            color: #000000;
+            line-height: 1.5;
             margin: 0.75rem 0 1.1rem;
             padding: 0.9rem 1rem;
         }
         .small-note {
-            color: #5b6570;
+            color: #333333;
             font-size: 0.84rem;
             line-height: 1.45;
         }
+        /* ---- tabs: uppercase Helvetica labels ---- */
         div[data-testid="stTabs"] button p {
+            font-family: Helvetica, Arial, sans-serif;
             font-weight: 700;
+            text-transform: uppercase;
+            font-size: 0.78rem;
         }
-        section[data-testid="stSidebar"] .small-note {
-            color: #4b5563;
+        /* ---- sidebar: paper panel with ink divider ---- */
+        section[data-testid="stSidebar"] {
+            border-right: 2px solid #000000;
+        }
+        section[data-testid="stSidebar"] .small-note { color: #333333; }
+        /* ---- flatten widget chrome: sharp corners everywhere ---- */
+        .stDownloadButton button, .stButton button {
+            background: #000000 !important;
+            border: 1px solid #000000 !important;
+            border-radius: 0 !important;
+            color: #ffffff !important;
+            font-family: Helvetica, Arial, sans-serif !important;
+            font-weight: 700 !important;
+            text-transform: uppercase;
+        }
+        div[data-testid="stAlert"] {
+            border: 1px solid #000000;
+            border-radius: 0;
+        }
+        div[data-baseweb="select"] > div,
+        div[data-baseweb="input"] > div,
+        .stTextInput input,
+        .stDateInput input {
+            border-radius: 0 !important;
+        }
+        div[data-testid="stExpander"] {
+            border: 1px solid #000000;
+            border-radius: 0;
         }
         </style>
         """,
@@ -279,21 +392,21 @@ def format_score(value: float | int | None) -> str:
 def format_salary(value: float | int | None) -> str:
     if value is None or pd.isna(value):
         return "N/A"
-    return f"{float(value):,.1f}M VND/mo"
+    return f"{float(value):,.1f} tr VND/tháng"
 
 
 def format_salary_range(row: pd.Series) -> str:
     if not bool(row.get("salary_is_disclosed", False)):
-        return "Not disclosed"
+        return "Không công khai"
     lo = row.get("salary_min")
     hi = row.get("salary_max")
     if pd.isna(lo) and pd.isna(hi):
-        return "Not disclosed"
+        return "Không công khai"
     if pd.isna(lo):
-        return f"Up to {float(hi):.1f}M"
+        return f"Đến {float(hi):.1f} tr"
     if pd.isna(hi):
-        return f"From {float(lo):.1f}M"
-    return f"{float(lo):.1f}-{float(hi):.1f}M"
+        return f"Từ {float(lo):.1f} tr"
+    return f"{float(lo):.1f}–{float(hi):.1f} tr"
 
 
 def date_span(df: pd.DataFrame) -> str:
@@ -302,7 +415,7 @@ def date_span(df: pd.DataFrame) -> str:
     dates = df["posted_date"].dropna()
     if dates.empty:
         return "N/A"
-    return f"{dates.min().date()} to {dates.max().date()}"
+    return f"{dates.min().date()} đến {dates.max().date()}"
 
 
 def compact_date_span(df: pd.DataFrame) -> str:
@@ -314,8 +427,8 @@ def compact_date_span(df: pd.DataFrame) -> str:
     start = dates.min()
     end = dates.max()
     if start.year == end.year:
-        return f"{start.strftime('%b')} - {end.strftime('%b %Y')}"
-    return f"{start.strftime('%b %Y')} - {end.strftime('%b %Y')}"
+        return f"Th{start.month} – Th{end.month}/{end.year}"
+    return f"Th{start.month}/{start.year} – Th{end.month}/{end.year}"
 
 
 def last_updated(jobs: pd.DataFrame) -> str:
@@ -327,13 +440,13 @@ def last_updated(jobs: pd.DataFrame) -> str:
         posted = jobs["posted_date"].dropna()
         if not posted.empty:
             return str(posted.max().date())
-    return "Unknown"
+    return "Không rõ"
 
 
 def read_doc(name: str) -> str:
     path = ROOT / "docs" / name
     if not path.exists():
-        return f"`docs/{name}` is missing."
+        return f"Thiếu file `docs/{name}`."
     return path.read_text(encoding="utf-8")
 
 
@@ -342,18 +455,18 @@ def render_header(jobs: pd.DataFrame) -> None:
     st.markdown(
         f"""
         <div class="hero">
-            <div class="eyebrow">Vietnam entry-level labor market</div>
+            <div class="eyebrow">Thị trường lao động entry-level Việt Nam</div>
             <h1>VN Job Radar</h1>
             <p>
-                A clean decision dashboard for exploring job demand, salary
-                transparency, skills, and opportunity scores from a reproducible
-                job-posting dataset.
+                Bảng điều khiển giúp khám phá nhu cầu tuyển dụng, mức độ minh bạch
+                lương, kỹ năng và điểm cơ hội theo ngành — từ một bộ dữ liệu tin
+                tuyển dụng tái lập được.
             </p>
             <div class="badge-row">
                 <span class="badge {status_class}">{html.escape(status_short)}</span>
-                <span class="pill">Last updated: {html.escape(last_updated(jobs))}</span>
-                <span class="pill">Rows: {format_int(len(jobs))}</span>
-                <span class="pill">Date window: {html.escape(date_span(jobs))}</span>
+                <span class="pill">Cập nhật: {html.escape(last_updated(jobs))}</span>
+                <span class="pill">Số dòng: {format_int(len(jobs))}</span>
+                <span class="pill">Khoảng ngày đăng: {html.escape(date_span(jobs))}</span>
             </div>
         </div>
         """,
@@ -361,15 +474,21 @@ def render_header(jobs: pd.DataFrame) -> None:
     )
 
     if status_text == "Sample data":
-        st.warning(
-            "Data status: SAMPLE. All current rows are synthetic records from "
-            "`sample_generator`, intended for dashboard and pipeline demo only. "
-            "Do not interpret the current numbers as real market findings."
+        st.markdown(
+            """
+            <div class="cta-red">
+                <strong>Trạng thái dữ liệu: SAMPLE (dữ liệu mẫu).</strong>
+                Toàn bộ các dòng hiện tại là bản ghi tổng hợp từ <code>sample_generator</code>,
+                chỉ dùng để demo dashboard và pipeline. Đừng hiểu các con số hiện tại
+                là kết quả thị trường thật.
+            </div>
+            """,
+            unsafe_allow_html=True,
         )
     elif status_text == "Mixed data":
         st.warning(
-            "Data status: MIXED. Some rows are marked as sample data. Interpret "
-            "metrics only after checking row-level provenance."
+            "Trạng thái dữ liệu: MIXED. Một phần các dòng được đánh dấu là dữ liệu "
+            "mẫu. Chỉ diễn giải số liệu sau khi kiểm tra nguồn gốc từng dòng."
         )
 
 
@@ -377,10 +496,13 @@ def render_metric_cards(metrics: Iterable[tuple[str, str, str]]) -> None:
     metric_list = list(metrics)
     for start in range(0, len(metric_list), 3):
         cols = st.columns(min(3, len(metric_list) - start))
-        for col, (label, value, note) in zip(cols, metric_list[start : start + 3]):
+        for offset, (col, (label, value, note)) in enumerate(
+            zip(cols, metric_list[start : start + 3])
+        ):
+            tint = (start + offset) % 8
             col.markdown(
                 f"""
-                <div class="metric-card">
+                <div class="metric-card tint-{tint}">
                     <div class="metric-label">{html.escape(label)}</div>
                     <div class="metric-value">{html.escape(value)}</div>
                     <div class="metric-help">{html.escape(note)}</div>
@@ -396,10 +518,10 @@ def render_cards(cards: list[tuple[str, str]]) -> None:
     if not cards:
         return
     cols = st.columns(min(len(cards), 4))
-    for col, (title, body) in zip(cols, cards):
+    for index, (col, (title, body)) in enumerate(zip(cols, cards)):
         col.markdown(
             f"""
-            <div class="insight-card">
+            <div class="insight-card tint-{(index + 3) % 8}">
                 <div class="card-title">{html.escape(title)}</div>
                 <div class="card-body">{html.escape(body)}</div>
             </div>
@@ -432,26 +554,134 @@ def build_skills_long(df: pd.DataFrame) -> pd.DataFrame:
     return pd.DataFrame(rows, columns=["job_id", "industry", "skill"])
 
 
-def render_bar_chart(series: pd.Series, title: str, caption: str, height: int = 300) -> None:
+def render_hbar_chart(
+    series: pd.Series,
+    title: str,
+    caption: str,
+    color_by_industry: bool = False,
+    single_color: str = "#9ab6c8",
+    value_format: str = ",.0f",
+) -> None:
+    """Horizontal flat-color bar chart — category names stay horizontal."""
     st.markdown(f"**{title}**")
     chart_data = series.dropna()
     if chart_data.empty:
-        st.info("Not enough data for this chart after filters.")
+        st.info("Không đủ dữ liệu cho biểu đồ này sau khi lọc.")
         return
-    st.bar_chart(chart_data, height=height, width="stretch")
+
+    df = chart_data.reset_index()
+    df.columns = ["label", "value"]
+    df["label"] = df["label"].astype(str)
+    if color_by_industry:
+        df["fill"] = df["label"].map(industry_color)
+    else:
+        df["fill"] = single_color
+
+    height = int(len(df) * 30 + 46)
+    chart = (
+        alt.Chart(df)
+        .mark_bar(stroke=INK, strokeWidth=0.8)
+        .encode(
+            x=alt.X(
+                "value:Q",
+                title=None,
+                axis=alt.Axis(labelColor=INK, gridColor=GRID, format=value_format),
+            ),
+            y=alt.Y(
+                "label:N",
+                sort="-x",
+                title=None,
+                axis=alt.Axis(labelColor=INK, labelLimit=240, labelFontSize=12),
+            ),
+            color=alt.Color("fill:N", scale=None, legend=None),
+            tooltip=[
+                alt.Tooltip("label:N", title="Nhóm"),
+                alt.Tooltip("value:Q", title="Giá trị", format=value_format),
+            ],
+        )
+        .properties(height=height, background=CANVAS)
+        .configure_view(stroke=INK, strokeWidth=1)
+        .configure_axis(labelFont="Helvetica", titleFont="Helvetica")
+    )
+    st.altair_chart(chart, use_container_width=True, theme=None)
     st.caption(caption)
 
 
-def render_line_chart(series_or_frame: pd.Series | pd.DataFrame, title: str, caption: str) -> None:
+def render_grouped_hbar_chart(
+    frame: pd.DataFrame,
+    group_col: str,
+    value_cols: dict[str, str],
+    colors: list[str],
+    title: str,
+    caption: str,
+    x_title: str | None = None,
+) -> None:
+    """Grouped horizontal bars (e.g. salary min/mid/max per industry)."""
+    st.markdown(f"**{title}**")
+    data = frame.dropna(how="all", subset=list(value_cols))
+    if data.empty:
+        st.info("Không đủ dữ liệu cho biểu đồ này sau khi lọc.")
+        return
+
+    long = data.melt(
+        id_vars=group_col,
+        value_vars=list(value_cols),
+        var_name="metric",
+        value_name="value",
+    )
+    long["metric"] = long["metric"].map(value_cols)
+
+    height = int(data[group_col].nunique() * (len(value_cols) * 15 + 14) + 60)
+    chart = (
+        alt.Chart(long)
+        .mark_bar(stroke=INK, strokeWidth=0.8)
+        .encode(
+            y=alt.Y(
+                f"{group_col}:N",
+                sort=alt.EncodingSortField(field="value", op="max", order="descending"),
+                title=None,
+                axis=alt.Axis(labelColor=INK, labelLimit=240, labelFontSize=12),
+            ),
+            yOffset=alt.YOffset("metric:N", sort=list(value_cols.values())),
+            x=alt.X(
+                "value:Q",
+                title=x_title,
+                axis=alt.Axis(labelColor=INK, gridColor=GRID),
+            ),
+            color=alt.Color(
+                "metric:N",
+                scale=alt.Scale(domain=list(value_cols.values()), range=colors),
+                legend=alt.Legend(title=None, orient="top", labelFont="Helvetica"),
+            ),
+            tooltip=[
+                alt.Tooltip(f"{group_col}:N", title="Nhóm"),
+                alt.Tooltip("metric:N", title="Chỉ số"),
+                alt.Tooltip("value:Q", title="Giá trị", format=",.1f"),
+            ],
+        )
+        .properties(height=height, background=CANVAS)
+        .configure_view(stroke=INK, strokeWidth=1)
+        .configure_axis(labelFont="Helvetica", titleFont="Helvetica")
+    )
+    st.altair_chart(chart, use_container_width=True, theme=None)
+    st.caption(caption)
+
+
+def render_line_chart(
+    series_or_frame: pd.Series | pd.DataFrame,
+    title: str,
+    caption: str,
+    colors: list[str] | str = INK,
+) -> None:
     st.markdown(f"**{title}**")
     if isinstance(series_or_frame, pd.DataFrame):
         chart_data = series_or_frame.dropna(how="all")
     else:
         chart_data = series_or_frame.dropna()
     if chart_data.empty:
-        st.info("Not enough date data for this chart after filters.")
+        st.info("Không đủ dữ liệu ngày tháng cho biểu đồ này sau khi lọc.")
         return
-    st.line_chart(chart_data, height=300, width="stretch")
+    st.line_chart(chart_data, height=300, width="stretch", color=colors)
     st.caption(caption)
 
 
@@ -464,28 +694,35 @@ def filter_jobs(jobs: pd.DataFrame) -> tuple[pd.DataFrame, dict[str, object]]:
     default_seniority = [s for s in ["entry", "intern"] if s in seniorities] or seniorities
 
     with st.sidebar:
-        st.header("Filters")
-        st.caption("Leave a filter blank to include all values.")
-        selected_industries = st.multiselect("Industry", industries, default=[])
-        selected_cities = st.multiselect("City", cities, default=[])
+        st.header("Bộ lọc")
+        st.caption("Bỏ trống một bộ lọc để bao gồm tất cả giá trị.")
+        selected_industries = st.multiselect(
+            "Ngành", industries, default=[], placeholder="Tất cả ngành"
+        )
+        selected_cities = st.multiselect(
+            "Thành phố", cities, default=[], placeholder="Tất cả thành phố"
+        )
         selected_seniority = st.multiselect(
-            "Seniority",
+            "Cấp bậc",
             seniorities,
             default=default_seniority,
+            placeholder="Tất cả cấp bậc",
         )
-        selected_work_modes = st.multiselect("Work mode", work_modes, default=[])
+        selected_work_modes = st.multiselect(
+            "Hình thức làm việc", work_modes, default=[], placeholder="Tất cả hình thức"
+        )
 
         date_value: tuple[date, date] | date | tuple[()] | None = None
         if "posted_date" in jobs.columns and jobs["posted_date"].notna().any():
             posted = jobs["posted_date"].dropna()
             date_value = st.date_input(
-                "Posted date range",
+                "Khoảng ngày đăng tin",
                 value=(posted.min().date(), posted.max().date()),
                 min_value=posted.min().date(),
                 max_value=posted.max().date(),
             )
 
-        only_disclosed = st.checkbox("Only salary-disclosed postings", value=False)
+        only_disclosed = st.checkbox("Chỉ tin công khai lương", value=False)
 
     mask = pd.Series(True, index=jobs.index)
     if selected_industries:
@@ -530,14 +767,14 @@ def render_sidebar_context(jobs: pd.DataFrame, filtered: pd.DataFrame) -> None:
 
     with st.sidebar:
         st.divider()
-        st.subheader("Data context")
-        st.markdown(f"**Status:** {status_short}")
-        st.markdown(f"**Filtered rows:** {format_int(len(filtered))} / {format_int(len(jobs))}")
-        st.markdown(f"**Source:** `{sources}`")
-        st.markdown(f"**Last updated:** {last_updated(jobs)}")
+        st.subheader("Bối cảnh dữ liệu")
+        st.markdown(f"**Trạng thái:** {status_short}")
+        st.markdown(f"**Số dòng sau lọc:** {format_int(len(filtered))} / {format_int(len(jobs))}")
+        st.markdown(f"**Nguồn:** `{sources}`")
+        st.markdown(f"**Cập nhật:** {last_updated(jobs)}")
         st.markdown(
-            '<p class="small-note">Score formula: 0.50 demand + 0.35 pay + '
-            "0.15 salary transparency. Scores are relative to the selected data.</p>",
+            '<p class="small-note">Công thức điểm: 0,50 nhu cầu + 0,35 lương + '
+            "0,15 minh bạch lương. Điểm là so sánh tương đối trong dữ liệu đang chọn.</p>",
             unsafe_allow_html=True,
         )
         if status_text != "Real data":
@@ -549,18 +786,18 @@ def render_sidebar_context(jobs: pd.DataFrame, filtered: pd.DataFrame) -> None:
 def overview_metrics(filtered: pd.DataFrame) -> list[tuple[str, str, str]]:
     disclosed = filtered[filtered["salary_is_disclosed"]]
     median_salary = disclosed["salary_mid"].median() if not disclosed.empty else pd.NA
-    median_value = "N/A" if pd.isna(median_salary) else f"{float(median_salary):.1f}M"
+    median_value = "N/A" if pd.isna(median_salary) else f"{float(median_salary):.1f} tr"
     return [
-        ("Filtered postings", format_int(len(filtered)), "Rows after sidebar filters"),
-        ("Industries", format_int(filtered["industry"].nunique()), "Distinct sectors"),
-        ("Cities", format_int(filtered["city"].nunique()), "Distinct locations"),
+        ("Tin sau lọc", format_int(len(filtered)), "Số dòng sau bộ lọc sidebar"),
+        ("Số ngành", format_int(filtered["industry"].nunique()), "Ngành nghề khác nhau"),
+        ("Số thành phố", format_int(filtered["city"].nunique()), "Địa điểm khác nhau"),
         (
-            "Salary disclosed",
+            "Công khai lương",
             format_pct(filtered["salary_is_disclosed"].mean() if len(filtered) else None),
-            "Share with salary range",
+            "Tỷ lệ tin có ghi khoảng lương",
         ),
-        ("Median salary", median_value, "M VND/mo, disclosed only"),
-        ("Date window", compact_date_span(filtered), date_span(filtered)),
+        ("Lương trung vị", median_value, "Triệu VND/tháng, chỉ tin công khai"),
+        ("Khoảng ngày đăng", compact_date_span(filtered), date_span(filtered)),
     ]
 
 
@@ -578,8 +815,8 @@ def insight_cards(
         share = industry_counts.iloc[0] / len(filtered)
         cards.append(
             (
-                "Largest segment",
-                f"{top_industry} has {industry_counts.iloc[0]:,} postings ({share:.0%}) in the selected data.",
+                "Nhóm lớn nhất",
+                f"{top_industry} có {industry_counts.iloc[0]:,} tin ({share:.0%}) trong dữ liệu đang chọn.",
             )
         )
 
@@ -587,8 +824,8 @@ def insight_cards(
         top_score = score_df.iloc[0]
         cards.append(
             (
-                "Highest relative score",
-                f"{top_score['industry']} ranks first with score {top_score['score']:.1f}/100 under the documented formula.",
+                "Điểm tương đối cao nhất",
+                f"{top_score['industry']} xếp thứ nhất với {top_score['score']:.1f}/100 điểm theo công thức công khai.",
             )
         )
 
@@ -597,8 +834,8 @@ def insight_cards(
         top_skill = str(skill_counts.index[0])
         cards.append(
             (
-                "Most frequent skill",
-                f"{top_skill} appears in {skill_counts.iloc[0]:,} selected postings.",
+                "Kỹ năng phổ biến nhất",
+                f"{top_skill} xuất hiện trong {skill_counts.iloc[0]:,} tin đang chọn.",
             )
         )
 
@@ -606,16 +843,16 @@ def insight_cards(
     if pd.notna(disclosure_rate):
         cards.append(
             (
-                "Salary transparency",
-                f"{disclosure_rate:.0%} of selected postings disclose salary ranges.",
+                "Minh bạch lương",
+                f"{disclosure_rate:.0%} tin đang chọn có công khai khoảng lương.",
             )
         )
 
     if sample:
         cards.append(
             (
-                "Interpretation guardrail",
-                "All current rows are synthetic, so treat these cards as product-demo signals only.",
+                "Rào chắn diễn giải",
+                "Toàn bộ dòng hiện tại là dữ liệu tổng hợp — chỉ xem các thẻ này như tín hiệu demo sản phẩm.",
             )
         )
 
@@ -636,7 +873,7 @@ jobs_raw, industry_scores_raw, skill_demand_raw = load_data(
 
 if jobs_raw is None:
     st.error(
-        "No final dataset found. Run `python -m src.analyze` first to generate "
+        "Không tìm thấy bộ dữ liệu final. Chạy `python -m src.analyze` trước để tạo "
         "`data/final/vn_job_postings.csv`."
     )
     st.stop()
@@ -650,9 +887,7 @@ filtered_jobs, filters = filter_jobs(jobs)
 render_sidebar_context(jobs, filtered_jobs)
 
 if filtered_jobs.empty:
-    st.info(
-        "No rows match the current filters. Widen the sidebar filters to continue."
-    )
+    st.info("Không có dòng nào khớp bộ lọc hiện tại. Nới rộng bộ lọc ở sidebar để tiếp tục.")
     render_footer()
     st.stop()
 
@@ -660,17 +895,17 @@ dynamic_scores = compute_industry_scores(filtered_jobs)
 skills_long = build_skills_long(filtered_jobs)
 is_sample = get_data_status(jobs)[2] != "REAL"
 
-st.subheader("Executive Overview")
+st.subheader("Tổng quan điều hành")
 render_metric_cards(overview_metrics(filtered_jobs))
-st.markdown("#### Top Signals")
+st.markdown("#### Tín hiệu nổi bật")
 render_cards(insight_cards(filtered_jobs, dynamic_scores, skills_long, is_sample))
 st.markdown(
     """
     <div class="summary-callout">
-        <strong>Recommendation summary:</strong>
-        use this dashboard to shortlist industries, compare salary transparency,
-        and identify recurring skills. Because the current dataset is sample data,
-        validate every pattern with real postings before making decisions.
+        <strong>Tóm tắt khuyến nghị:</strong>
+        dùng dashboard này để khoanh vùng ngành, so sánh mức minh bạch lương và
+        nhận diện kỹ năng lặp lại. Vì dữ liệu hiện tại là dữ liệu mẫu, hãy kiểm
+        chứng mọi pattern bằng tin tuyển dụng thật trước khi ra quyết định.
     </div>
     """,
     unsafe_allow_html=True,
@@ -678,74 +913,77 @@ st.markdown(
 
 tabs = st.tabs(
     [
-        "Overview",
-        "Ranking & Scores",
-        "Salary Benchmark",
-        "Skills Demand",
-        "Trend Explorer",
-        "Data Explorer",
-        "Recommendations",
-        "Methodology & Limitations",
+        "Tổng quan",
+        "Xếp hạng & Điểm",
+        "Chuẩn lương",
+        "Nhu cầu kỹ năng",
+        "Xu hướng",
+        "Khám phá dữ liệu",
+        "Khuyến nghị",
+        "Phương pháp & Giới hạn",
     ]
 )
 
 with tabs[0]:
-    st.subheader("Overview")
+    st.subheader("Tổng quan")
     st.write(
-        "This page answers: where does the selected dataset show the most postings, "
-        "and how is the sample distributed by city and work mode?"
+        "Trang này trả lời: dữ liệu đang chọn có nhiều tin nhất ở đâu, và mẫu "
+        "phân bố thế nào theo thành phố và hình thức làm việc?"
     )
     col1, col2 = st.columns(2)
     with col1:
-        render_bar_chart(
+        render_hbar_chart(
             filtered_jobs["industry"].value_counts().head(15),
-            "Postings by industry",
-            "Counts are based on the current sidebar filters.",
+            "Số tin theo ngành",
+            "Số đếm dựa trên bộ lọc sidebar hiện tại.",
+            color_by_industry=True,
         )
     with col2:
-        render_bar_chart(
+        render_hbar_chart(
             filtered_jobs["city"].value_counts().head(10),
-            "Postings by city",
-            "Use this to spot location concentration in the selected sample.",
+            "Số tin theo thành phố",
+            "Dùng để nhận ra mức tập trung địa điểm trong mẫu đang chọn.",
+            single_color="#a5b8c0",
         )
 
     col3, col4 = st.columns(2)
     with col3:
-        render_bar_chart(
+        render_hbar_chart(
             filtered_jobs["work_mode"].value_counts(),
-            "Postings by work mode",
-            "Work mode is normalized to onsite, hybrid, remote, or unknown.",
-            height=260,
+            "Số tin theo hình thức làm việc",
+            "Hình thức làm việc được chuẩn hóa thành onsite, hybrid, remote hoặc unknown.",
+            single_color="#8e8a25",
         )
     with col4:
-        render_bar_chart(
+        render_hbar_chart(
             filtered_jobs["seniority"].value_counts(),
-            "Postings by seniority",
-            "Current sample data is focused on intern and entry-level roles.",
-            height=260,
+            "Số tin theo cấp bậc",
+            "Dữ liệu mẫu hiện tại tập trung vào vị trí intern và entry-level.",
+            single_color="#e6915d",
         )
     render_footer()
 
 with tabs[1]:
-    st.subheader("Ranking & Scores")
+    st.subheader("Xếp hạng & Điểm")
     st.write(
-        "This page answers: which industries rank higher after combining demand, "
-        "median pay, and salary transparency?"
+        "Trang này trả lời: ngành nào xếp cao hơn sau khi kết hợp nhu cầu, "
+        "lương trung vị và mức minh bạch lương?"
     )
     st.info(
-        "Score formula: 0.50 demand + 0.35 pay + 0.15 salary transparency. "
-        "Scores are relative to the currently selected data, not absolute market measures."
+        "Công thức điểm: 0,50 nhu cầu + 0,35 lương + 0,15 minh bạch lương. "
+        "Điểm là so sánh tương đối trong dữ liệu đang chọn, không phải đo lường thị trường tuyệt đối."
     )
 
     if dynamic_scores.empty:
-        st.info("Not enough data to compute industry scores after filters.")
+        st.info("Không đủ dữ liệu để tính điểm ngành sau khi lọc.")
     else:
         score_chart = dynamic_scores.set_index("industry")["score"].sort_values(ascending=False)
-        render_bar_chart(
+        render_hbar_chart(
             score_chart,
-            "Relative opportunity score by industry",
-            "Higher scores combine more postings, higher median disclosed salary, and better salary disclosure.",
-            height=340,
+            "Điểm cơ hội tương đối theo ngành",
+            "Điểm cao hơn = nhiều tin hơn, lương trung vị công khai cao hơn và minh bạch lương tốt hơn.",
+            color_by_industry=True,
+            value_format=",.1f",
         )
         score_table = dynamic_scores.copy()
         score_table["disclosure_rate"] = score_table["disclosure_rate"] * 100
@@ -754,44 +992,44 @@ with tabs[1]:
             hide_index=True,
             width="stretch",
             column_config={
-                "rank": st.column_config.NumberColumn("Rank", format="%d"),
-                "industry": "Industry",
-                "n_postings": st.column_config.NumberColumn("Postings", format="%d"),
-                "median_salary": st.column_config.NumberColumn("Median salary", format="%.1fM"),
+                "rank": st.column_config.NumberColumn("Hạng", format="%d"),
+                "industry": "Ngành",
+                "n_postings": st.column_config.NumberColumn("Số tin", format="%d"),
+                "median_salary": st.column_config.NumberColumn("Lương trung vị", format="%.1f tr"),
                 "disclosure_rate": st.column_config.ProgressColumn(
-                    "Salary disclosed",
+                    "Công khai lương",
                     format="%.0f%%",
                     min_value=0,
                     max_value=100,
                 ),
-                "demand_score": st.column_config.NumberColumn("Demand score", format="%.1f"),
-                "pay_score": st.column_config.NumberColumn("Pay score", format="%.1f"),
-                "transparency_score": st.column_config.NumberColumn("Transparency", format="%.1f"),
-                "score": st.column_config.NumberColumn("Score", format="%.1f"),
+                "demand_score": st.column_config.NumberColumn("Điểm nhu cầu", format="%.1f"),
+                "pay_score": st.column_config.NumberColumn("Điểm lương", format="%.1f"),
+                "transparency_score": st.column_config.NumberColumn("Điểm minh bạch", format="%.1f"),
+                "score": st.column_config.NumberColumn("Tổng điểm", format="%.1f"),
             },
         )
 
     if industry_scores is not None:
-        with st.expander("Pipeline score file reference"):
+        with st.expander("File điểm gốc từ pipeline (đối chiếu)"):
             st.caption(
-                "`data/final/industry_scores.csv` is shown below for auditability. "
-                "The chart above recomputes scores from the current filters."
+                "`data/final/industry_scores.csv` hiển thị bên dưới để kiểm chứng. "
+                "Biểu đồ phía trên tính lại điểm theo bộ lọc hiện tại."
             )
             st.dataframe(industry_scores, hide_index=True, width="stretch")
     render_footer()
 
 with tabs[2]:
-    st.subheader("Salary Benchmark")
+    st.subheader("Chuẩn lương")
     st.write(
-        "This page answers: among postings with disclosed salary, what salary ranges "
-        "are visible by industry?"
+        "Trang này trả lời: trong các tin có công khai lương, khoảng lương theo "
+        "ngành trông thế nào?"
     )
     disclosed_jobs = filtered_jobs[
         filtered_jobs["salary_is_disclosed"] & filtered_jobs["salary_mid"].notna()
     ].copy()
 
     if disclosed_jobs.empty:
-        st.info("No salary-disclosed postings match the current filters.")
+        st.info("Không có tin công khai lương nào khớp bộ lọc hiện tại.")
     else:
         salary_summary = (
             disclosed_jobs.groupby("industry")
@@ -815,18 +1053,23 @@ with tabs[2]:
         low_n = salary_summary[salary_summary["n_disclosed"] < 20]["industry"].tolist()
         if low_n:
             st.warning(
-                "Small salary sample for: "
+                "Mẫu lương nhỏ cho: "
                 + ", ".join(low_n)
-                + ". Treat groups with fewer than 20 disclosed postings as directional only."
+                + ". Nhóm có dưới 20 tin công khai lương chỉ nên xem như tín hiệu tham khảo."
             )
 
-        salary_chart = salary_summary.set_index("industry")[
-            ["median_min", "median_max", "median_mid"]
-        ]
-        st.markdown("**Median salary range by industry**")
-        st.bar_chart(salary_chart, height=340, width="stretch")
-        st.caption(
-            "Salary values are in million VND per month and use disclosed postings only."
+        render_grouped_hbar_chart(
+            salary_summary,
+            group_col="industry",
+            value_cols={
+                "median_min": "Lương min (trung vị)",
+                "median_mid": "Điểm giữa (trung vị)",
+                "median_max": "Lương max (trung vị)",
+            },
+            colors=["#c0d4a7", "#e6915d", "#8c9ae0"],
+            title="Khoảng lương trung vị theo ngành",
+            caption="Đơn vị: triệu VND/tháng, chỉ dùng tin có công khai lương.",
+            x_title="triệu VND/tháng",
         )
 
         salary_table = salary_summary.copy()
@@ -836,13 +1079,13 @@ with tabs[2]:
             hide_index=True,
             width="stretch",
             column_config={
-                "industry": "Industry",
-                "n_disclosed": st.column_config.NumberColumn("Disclosed postings", format="%d"),
-                "median_min": st.column_config.NumberColumn("Median min", format="%.1fM"),
-                "median_max": st.column_config.NumberColumn("Median max", format="%.1fM"),
-                "median_mid": st.column_config.NumberColumn("Median midpoint", format="%.1fM"),
+                "industry": "Ngành",
+                "n_disclosed": st.column_config.NumberColumn("Số tin công khai", format="%d"),
+                "median_min": st.column_config.NumberColumn("Min trung vị", format="%.1f tr"),
+                "median_max": st.column_config.NumberColumn("Max trung vị", format="%.1f tr"),
+                "median_mid": st.column_config.NumberColumn("Điểm giữa trung vị", format="%.1f tr"),
                 "disclosure_rate": st.column_config.ProgressColumn(
-                    "Disclosure rate",
+                    "Tỷ lệ công khai",
                     format="%.0f%%",
                     min_value=0,
                     max_value=100,
@@ -852,14 +1095,14 @@ with tabs[2]:
     render_footer()
 
 with tabs[3]:
-    st.subheader("Skills Demand")
+    st.subheader("Nhu cầu kỹ năng")
     st.write(
-        "This page answers: which skills appear most often in selected postings, "
-        "overall and within a chosen industry?"
+        "Trang này trả lời: kỹ năng nào xuất hiện nhiều nhất trong các tin đang "
+        "chọn — tổng thể và trong một ngành cụ thể?"
     )
 
     if skills_long.empty:
-        st.info("No skill data is available after filters.")
+        st.info("Không có dữ liệu kỹ năng sau khi lọc.")
     else:
         total_jobs = max(filtered_jobs["job_id"].nunique(), 1)
         skill_counts = (
@@ -873,11 +1116,11 @@ with tabs[3]:
 
         col1, col2 = st.columns([1.15, 0.85])
         with col1:
-            render_bar_chart(
+            render_hbar_chart(
                 skill_counts.head(20),
-                "Top skills in selected data",
-                "Counts represent postings that mention each normalized skill.",
-                height=360,
+                "Kỹ năng hàng đầu trong dữ liệu đang chọn",
+                "Số đếm là số tin có nhắc tới từng kỹ năng đã chuẩn hóa.",
+                single_color="#9ab6c8",
             )
         with col2:
             industry_options = sorted_options(filtered_jobs["industry"])
@@ -887,7 +1130,7 @@ with tabs[3]:
                 else industry_options[0]
             )
             selected_skill_industry = st.selectbox(
-                "Focus industry",
+                "Ngành muốn xem",
                 industry_options,
                 index=industry_options.index(default_industry),
             )
@@ -897,14 +1140,14 @@ with tabs[3]:
                 .nunique()
                 .sort_values(ascending=False)
             )
-            render_bar_chart(
+            render_hbar_chart(
                 industry_skill_counts.head(12),
-                f"Top skills: {selected_skill_industry}",
-                "Use this as a sample-based learning shortlist, not a definitive curriculum.",
-                height=310,
+                f"Kỹ năng hàng đầu: {selected_skill_industry}",
+                "Dùng như danh sách học tham khảo từ mẫu, không phải giáo trình chuẩn.",
+                single_color=industry_color(selected_skill_industry),
             )
 
-        st.markdown("**Industry x skill frequency**")
+        st.markdown("**Tần suất ngành × kỹ năng**")
         top_skill_names = skill_counts.head(12).index.tolist()
         heatmap_counts = (
             skills_long[skills_long["skill"].isin(top_skill_names)]
@@ -920,30 +1163,30 @@ with tabs[3]:
         industry_totals = filtered_jobs.groupby("industry")["job_id"].nunique()
         heatmap_share = heatmap_counts.div(industry_totals, axis=0).fillna(0)
         st.dataframe(
-            heatmap_share.style.background_gradient(cmap="Greens", axis=None).format("{:.0%}"),
+            heatmap_share.style.background_gradient(cmap="YlGn", axis=None).format("{:.0%}"),
             width="stretch",
         )
-        st.caption("Cells show share of postings in that industry mentioning each skill.")
+        st.caption("Mỗi ô là tỷ lệ tin trong ngành đó có nhắc tới kỹ năng tương ứng.")
 
         csv = skill_summary.to_csv(index=False).encode("utf-8")
         st.download_button(
-            "Download filtered skill summary CSV",
+            "Tải CSV tóm tắt kỹ năng (đã lọc)",
             data=csv,
             file_name="vn_job_radar_skill_summary_filtered.csv",
             mime="text/csv",
         )
 
         if skill_demand is not None:
-            with st.expander("Pipeline skill demand file reference"):
-                st.caption("Raw output from `data/final/skill_demand.csv`.")
+            with st.expander("File nhu cầu kỹ năng gốc từ pipeline (đối chiếu)"):
+                st.caption("Kết quả gốc từ `data/final/skill_demand.csv`.")
                 st.dataframe(skill_demand, hide_index=True, width="stretch")
     render_footer()
 
 with tabs[4]:
-    st.subheader("Trend Explorer")
+    st.subheader("Xu hướng")
     st.write(
-        "This page answers: how are posting dates distributed in the selected data? "
-        "Because the current dataset has one collection snapshot, this is not a real trend claim."
+        "Trang này trả lời: ngày đăng tin phân bố thế nào trong dữ liệu đang chọn? "
+        "Vì bộ dữ liệu hiện tại chỉ có một kỳ thu thập, đây chưa phải kết luận xu hướng thật."
     )
 
     unique_snapshots = (
@@ -953,31 +1196,32 @@ with tabs[4]:
     )
     if unique_snapshots < 2:
         st.info(
-            "Only one collection snapshot is available. Use this as an illustrative "
-            "posting-date distribution; real trend analysis needs two or more collection periods."
+            "Hiện chỉ có một kỳ thu thập dữ liệu. Hãy xem đây là phân bố ngày đăng "
+            "mang tính minh họa; phân tích xu hướng thật cần từ hai kỳ thu thập trở lên."
         )
 
     dated = filtered_jobs.dropna(subset=["posted_date"]).copy()
     if dated.empty:
-        st.info("No valid posted dates are available after filters.")
+        st.info("Không có ngày đăng hợp lệ sau khi lọc.")
     else:
         dated["posted_month"] = dated["posted_date"].dt.to_period("M").dt.to_timestamp()
-        monthly = dated.groupby("posted_month")["job_id"].count().rename("postings")
+        monthly = dated.groupby("posted_month")["job_id"].count().rename("số tin")
         render_line_chart(
             monthly,
-            "Monthly posting count",
-            "Counts use `posted_date` from the selected rows.",
+            "Số tin đăng theo tháng",
+            "Số đếm dùng `posted_date` từ các dòng đang chọn.",
+            colors="#000000",
         )
 
         industries_for_compare = dated["industry"].value_counts().index.tolist()
         default_compare = industries_for_compare[:2]
         selected_compare = st.multiselect(
-            "Compare industries by month",
+            "So sánh ngành theo tháng",
             industries_for_compare,
             default=default_compare,
         )
         if len(selected_compare) > 2:
-            st.warning("Showing the first two selected industries to keep the comparison readable.")
+            st.warning("Chỉ hiển thị hai ngành đầu tiên được chọn để giữ biểu đồ dễ đọc.")
             selected_compare = selected_compare[:2]
 
         if selected_compare:
@@ -992,23 +1236,25 @@ with tabs[4]:
                 )
                 .sort_index()
             )
+            compare_colors = [industry_color(col) for col in compare_pivot.columns]
             render_line_chart(
                 compare_pivot,
-                "Monthly comparison",
-                "Side-by-side comparison is useful only after real multi-period data is collected.",
+                "So sánh theo tháng",
+                "So sánh song song chỉ có ý nghĩa sau khi thu thập dữ liệu thật nhiều kỳ.",
+                colors=compare_colors,
             )
     render_footer()
 
 with tabs[5]:
-    st.subheader("Data Explorer")
+    st.subheader("Khám phá dữ liệu")
     st.write(
-        "This page answers: which rows sit behind the metrics, and can they be audited quickly?"
+        "Trang này trả lời: những dòng nào đứng sau các con số, và có kiểm tra nhanh được không?"
     )
 
     search = st.text_input(
-        "Search title, industry, city, work mode, seniority, or skills",
+        "Tìm theo chức danh, ngành, thành phố, hình thức, cấp bậc hoặc kỹ năng",
         value="",
-        placeholder="Try: python, marketing, remote, Hanoi",
+        placeholder="Thử: python, marketing, remote, Hà Nội",
     )
     table_df = filtered_jobs.copy()
     if search.strip():
@@ -1025,7 +1271,7 @@ with tabs[5]:
         table_df = table_df[mask]
 
     if table_df.empty:
-        st.info("No rows match the search within the current filters.")
+        st.info("Không có dòng nào khớp từ khóa trong phạm vi bộ lọc hiện tại.")
     else:
         display_df = table_df.copy()
         display_df["salary_range"] = display_df.apply(format_salary_range, axis=1)
@@ -1053,24 +1299,24 @@ with tabs[5]:
             hide_index=True,
             width="stretch",
             column_config={
-                "job_id": "Job ID",
-                "title": "Title",
-                "industry": "Industry",
-                "seniority": "Seniority",
-                "city": "City",
-                "work_mode": "Work mode",
-                "salary_range": "Salary range",
-                "salary_is_disclosed": "Salary disclosed",
-                "skills": "Skills",
-                "posted_date": "Posted date",
-                "source": "Source",
-                "is_sample_data": "Sample data",
-                "confidence_level": "Confidence",
+                "job_id": "Mã tin",
+                "title": "Chức danh",
+                "industry": "Ngành",
+                "seniority": "Cấp bậc",
+                "city": "Thành phố",
+                "work_mode": "Hình thức",
+                "salary_range": "Khoảng lương",
+                "salary_is_disclosed": "Công khai lương",
+                "skills": "Kỹ năng",
+                "posted_date": "Ngày đăng",
+                "source": "Nguồn",
+                "is_sample_data": "Dữ liệu mẫu",
+                "confidence_level": "Độ tin cậy",
             },
         )
-        st.caption("The table is sortable in Streamlit. Use search to narrow rows.")
+        st.caption("Bảng sắp xếp được trực tiếp trong Streamlit. Dùng ô tìm kiếm để thu hẹp.")
         st.download_button(
-            "Download filtered rows CSV",
+            "Tải CSV các dòng đã lọc",
             data=display_df[display_cols].to_csv(index=False).encode("utf-8"),
             file_name="vn_job_radar_filtered_rows.csv",
             mime="text/csv",
@@ -1078,10 +1324,10 @@ with tabs[5]:
     render_footer()
 
 with tabs[6]:
-    st.subheader("Recommendations")
+    st.subheader("Khuyến nghị")
     st.write(
-        "This page converts the selected sample into cautious next steps. It does "
-        "not claim market truth while the data is synthetic."
+        "Trang này chuyển mẫu dữ liệu đang chọn thành các bước tiếp theo thận trọng. "
+        "Không tuyên bố sự thật thị trường khi dữ liệu còn là bản tổng hợp."
     )
 
     recommendations: list[tuple[str, str]] = []
@@ -1089,8 +1335,8 @@ with tabs[6]:
         top_three = ", ".join(dynamic_scores.head(3)["industry"].astype(str).tolist())
         recommendations.append(
             (
-                "Shortlist industries",
-                f"Start review with the top relative-score industries in this selection: {top_three}. Validate them with real postings before using externally.",
+                "Khoanh vùng ngành",
+                f"Bắt đầu tìm hiểu từ các ngành điểm tương đối cao nhất trong lựa chọn này: {top_three}. Kiểm chứng bằng tin thật trước khi dùng ra bên ngoài.",
             )
         )
 
@@ -1104,27 +1350,27 @@ with tabs[6]:
         )
         recommendations.append(
             (
-                "Build a skill checklist",
-                "Use recurring skills as a first learning checklist: " + ", ".join(top_skills) + ".",
+                "Lập checklist kỹ năng",
+                "Dùng các kỹ năng lặp lại làm checklist học đầu tiên: " + ", ".join(top_skills) + ".",
             )
         )
 
     disclosure_rate = filtered_jobs["salary_is_disclosed"].mean()
     if disclosure_rate < 0.7:
         salary_note = (
-            "Salary visibility is limited in this selection, so avoid over-weighting salary comparisons."
+            "Mức hiển thị lương trong lựa chọn này còn hạn chế, nên tránh đặt quá nhiều trọng số vào so sánh lương."
         )
     else:
         salary_note = (
-            "Salary disclosure is relatively high in this selection, but salary benchmarks still use disclosed postings only."
+            "Tỷ lệ công khai lương trong lựa chọn này tương đối cao, nhưng chuẩn lương vẫn chỉ dùng tin có công khai."
         )
-    recommendations.append(("Use salary carefully", salary_note))
+    recommendations.append(("Dùng dữ liệu lương thận trọng", salary_note))
 
     if is_sample:
         recommendations.append(
             (
-                "Move from demo to evidence",
-                "Replace sample rows with ToS-compliant real data, then rerun `python -m src.analyze` before publishing insights.",
+                "Từ demo đến bằng chứng",
+                "Thay các dòng mẫu bằng dữ liệu thật tuân thủ ToS, rồi chạy lại `python -m src.analyze` trước khi công bố insight.",
             )
         )
 
@@ -1132,7 +1378,7 @@ with tabs[6]:
     for index, (title, body) in enumerate(recommendations):
         cols[index % 2].markdown(
             f"""
-            <div class="rec-card">
+            <div class="rec-card tint-{(index + 1) % 8}">
                 <div class="card-title">{html.escape(title)}</div>
                 <div class="card-body">{html.escape(body)}</div>
             </div>
@@ -1140,25 +1386,25 @@ with tabs[6]:
             unsafe_allow_html=True,
         )
 
-    st.markdown("#### Suggested next steps")
+    st.markdown("#### Các bước tiếp theo gợi ý")
     st.markdown(
         """
-        1. Confirm source permissions and update `docs/source_log.md`.
-        2. Collect real public postings with provenance.
-        3. Rebuild final data with `python -m src.analyze`.
-        4. Re-check low-n salary groups and skill extraction quality.
-        5. Capture screenshots only with the visible data-status badge.
+        1. Xác nhận quyền thu thập từng nguồn và cập nhật `docs/source_log.md`.
+        2. Thu thập tin tuyển dụng công khai thật, kèm nguồn gốc từng dòng.
+        3. Dựng lại dữ liệu final bằng `python -m src.analyze`.
+        4. Kiểm tra lại các nhóm lương mẫu nhỏ và chất lượng trích xuất kỹ năng.
+        5. Chỉ chụp screenshot khi badge trạng thái dữ liệu hiển thị rõ.
         """
     )
     render_footer()
 
 with tabs[7]:
-    st.subheader("Methodology & Limitations")
+    st.subheader("Phương pháp & Giới hạn")
     st.write(
-        "This page answers: how were the dataset and scores built, and what should users not infer?"
+        "Trang này trả lời: bộ dữ liệu và điểm số được xây thế nào, và người dùng không nên suy diễn gì?"
     )
 
-    doc_tabs = st.tabs(["Methodology", "Limitations", "Data Dictionary"])
+    doc_tabs = st.tabs(["Phương pháp", "Giới hạn", "Từ điển dữ liệu"])
     with doc_tabs[0]:
         st.markdown(read_doc("methodology.md"))
     with doc_tabs[1]:
@@ -1168,6 +1414,6 @@ with tabs[7]:
 
     source_log = ROOT / "docs" / "source_log.md"
     if source_log.exists():
-        with st.expander("Source log"):
+        with st.expander("Nhật ký nguồn dữ liệu"):
             st.markdown(source_log.read_text(encoding="utf-8"))
     render_footer()

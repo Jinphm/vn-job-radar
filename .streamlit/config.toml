@@ -6,5 +6,11 @@ gatherUsageStats = false
 toolbarMode = "viewer"
 
 # Light theme pinned so local runs, deploys, and portfolio screenshots look identical.
+# Retro catalog palette: black ink, white canvas, serif body, red reserved for accents.
 [theme]
 base = "light"
+primaryColor = "#e91d2a"
+backgroundColor = "#ffffff"
+secondaryBackgroundColor = "#f5f2e9"
+textColor = "#000000"
+font = "serif"

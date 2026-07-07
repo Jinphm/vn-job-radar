@@ -62,3 +62,14 @@ These warnings did not produce a Streamlit exception, blank chart, broken filter
 - Console: 0 error-level messages; 0 page errors. PASS.
 - Screenshots re-captured in light theme (desktop 1440x900, Ranking tab, mobile 390x844)
   with the developer toolbar hidden (`toolbarMode = "viewer"`).
+
+## Browser Smoke — v0.2.0 Vietnamese UI + retro redesign (2026-07-07, Chromium headless)
+
+- Page title `VN Job Radar`; hero eyebrow no longer clipped after padding fix. PASS.
+- SAMPLE badge: rotated yellow sticker in hero; red warning panel renders. PASS.
+- Salary filter "Chỉ tin công khai lương": rows 600/600 -> 400/600. PASS.
+- Data Explorer no-match search: Vietnamese empty state, no traceback. PASS.
+- All 8 tabs (Tổng quan … Phương pháp & Giới hạn) render; horizontal Altair bars
+  show horizontal category labels on Overview/Ranking/Skills; grouped salary chart OK.
+- Console: 0 error-level messages, 0 page errors. PASS.
+- Screenshots re-captured (desktop 1440x900, Ranking tab, mobile 390x844).

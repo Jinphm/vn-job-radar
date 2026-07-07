@@ -118,53 +118,53 @@ Quay lại cửa sổ PowerShell, bấm **Ctrl + C**. Hoặc đóng luôn cửa 
 
 | Bộ lọc | Ý nghĩa | Mẹo dùng |
 |---|---|---|
-| Industry | Chọn ngành muốn xem | Bỏ trống = xem tất cả ngành |
-| City | Lọc theo thành phố | Bỏ trống = tất cả |
-| Seniority | Cấp bậc (intern/entry) | Mặc định đã chọn entry + intern |
-| Work mode | Onsite / hybrid / remote | Bỏ trống = tất cả |
-| Posted date range | Khoảng ngày đăng tin | Thu hẹp để xem theo giai đoạn |
-| Only salary-disclosed postings | Chỉ giữ tin có công khai lương | Tick khi muốn phân tích lương |
+| Ngành | Chọn ngành muốn xem | Bỏ trống = xem tất cả ngành |
+| Thành phố | Lọc theo thành phố | Bỏ trống = tất cả |
+| Cấp bậc | Cấp bậc (intern/entry) | Mặc định đã chọn entry + intern |
+| Hình thức làm việc | Onsite / hybrid / remote | Bỏ trống = tất cả |
+| Khoảng ngày đăng tin | Khoảng ngày đăng tin | Thu hẹp để xem theo giai đoạn |
+| Chỉ tin công khai lương | Chỉ giữ tin có công khai lương | Tick khi muốn phân tích lương |
 
-Dưới sidebar có mục **Data context**: cho biết đang xem bao nhiêu dòng sau lọc
-(ví dụ `Filtered rows: 400 / 600`).
+Dưới sidebar có mục **Bối cảnh dữ liệu**: cho biết đang xem bao nhiêu dòng sau lọc
+(ví dụ `Số dòng sau lọc: 400 / 600`).
 
 ### 4.3 Từng tab làm gì
 
-1. **Overview** — bức tranh chung: tổng số tin, số ngành, số thành phố, % công
+1. **Tổng quan** — bức tranh chung: tổng số tin, số ngành, số thành phố, % công
    khai lương, lương trung vị; biểu đồ số tin theo ngành/thành phố/hình thức làm việc.
    *Dùng khi:* muốn nắm nhanh "dữ liệu này có gì".
-2. **Ranking & Scores** — bảng xếp hạng ngành theo điểm 0–100.
-   Công thức hiện ngay trên trang: `0.50 × nhu cầu + 0.35 × lương + 0.15 × minh bạch lương`.
+2. **Xếp hạng & Điểm** — bảng xếp hạng ngành theo điểm 0–100.
+   Công thức hiện ngay trên trang: `0,50 × nhu cầu + 0,35 × lương + 0,15 × minh bạch lương`.
    Điểm là **so sánh tương đối giữa các ngành trong dữ liệu đang lọc**, không phải
    điểm tuyệt đối. *Dùng khi:* muốn so sánh nhanh các ngành với nhau.
-3. **Salary Benchmark** — lương min/max/trung vị theo ngành, **chỉ tính tin có công
+3. **Chuẩn lương** — lương min/max/trung vị theo ngành, **chỉ tính tin có công
    khai lương**. Đơn vị: triệu VND/tháng. *Dùng khi:* muốn biết mặt bằng lương ngành.
-4. **Skills Demand** — kỹ năng xuất hiện nhiều nhất, tổng thể và theo ngành.
+4. **Nhu cầu kỹ năng** — kỹ năng xuất hiện nhiều nhất, tổng thể và theo ngành.
    *Dùng khi:* muốn biết nên học gì trước.
-5. **Trend Explorer** — phân bố tin theo ngày đăng + so sánh 2 ngành. Hiện tại chỉ
+5. **Xu hướng** — phân bố tin theo ngày đăng + so sánh 2 ngành. Hiện tại chỉ
    có 1 đợt dữ liệu nên trang này **cảnh báo không kết luận xu hướng được** — đó là
    chủ ý, không phải lỗi.
-6. **Data Explorer** — xem dữ liệu thô dạng bảng: tìm kiếm, sắp xếp, và **tải về CSV**
+6. **Khám phá dữ liệu** — xem dữ liệu thô dạng bảng: tìm kiếm, sắp xếp, và **tải về CSV**
    (mở được bằng Excel). *Dùng khi:* muốn tự vọc dữ liệu.
-7. **Recommendations** — gợi ý hành động thận trọng dựa trên dữ liệu đang xem.
-8. **Methodology & Limitations** — cách dữ liệu được xử lý, công thức điểm, và
+7. **Khuyến nghị** — gợi ý hành động thận trọng dựa trên dữ liệu đang xem.
+8. **Phương pháp & Giới hạn** — cách dữ liệu được xử lý, công thức điểm, và
    danh sách giới hạn. **Nên đọc tab này ít nhất một lần.**
 
 ### 4.4 Ví dụ thao tác cụ thể
 
 **"Ngành IT lương thế nào ở TP.HCM?"**
-1. Sidebar → Industry: chọn *Information Technology*.
-2. City: chọn *Hồ Chí Minh*.
-3. Vào tab **Salary Benchmark** → xem lương trung vị.
+1. Sidebar → Ngành: chọn *Information Technology*.
+2. Thành phố: chọn *Hồ Chí Minh*.
+3. Vào tab **Chuẩn lương** → xem lương trung vị.
 4. Nhớ: số này là SAMPLE — chỉ để xem cách công cụ hoạt động.
 
 **"Nên học kỹ năng gì nếu chưa chọn ngành?"**
-1. Xóa hết bộ lọc Industry/City (bỏ trống).
-2. Tab **Skills Demand** → nhìn nhóm kỹ năng đứng đầu *nhiều ngành cùng lúc*
+1. Xóa hết bộ lọc Ngành/Thành phố (bỏ trống).
+2. Tab **Nhu cầu kỹ năng** → nhìn nhóm kỹ năng đứng đầu *nhiều ngành cùng lúc*
    (trong bản mẫu: excel, english, sql, communication).
 
 **"Tải dữ liệu về Excel"**
-1. Tab **Data Explorer** → kéo xuống nút **Download** → mở file CSV bằng Excel.
+1. Tab **Khám phá dữ liệu** → kéo xuống nút **Tải CSV các dòng đã lọc** → mở file bằng Excel.
 
 ---
 

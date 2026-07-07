@@ -35,39 +35,40 @@ See `docs/data_dictionary.md` for the schema.
 
 ## Dashboard Features
 
-- Professional Streamlit layout with a clear header, data status badge, and last-updated date.
-- Sidebar filters for industry, city, seniority, work mode, date range, and salary disclosure.
-- Executive overview with metric cards, top signal cards, and a cautious recommendation summary.
-- Sample data warning shown prominently in the header area and sidebar.
-- Filter-aware charts for demand, ranking, salary, skills, and posting-date distribution.
+- **Vietnamese-language UI** aimed at the primary users (students / fresh grads in Vietnam).
+- Retro "catalog" visual style: black page frame, flat color-block ribbon cards (one tint per industry), sharp corners, sticker-style SAMPLE badge, serif body type.
+- **Horizontal bar charts** (Altair) so category names always read horizontally, with flat per-industry colors and tooltips.
+- Sidebar filters for industry, city, seniority, work mode, date range, and salary disclosure — every tab is filter-aware.
+- Executive overview with tinted metric cards, top signal cards, and a cautious recommendation summary.
+- Sample data warning rendered as the page's single red panel, plus the sidebar status block.
 - Searchable Data Explorer with sortable Streamlit tables and CSV download.
 - Dedicated methodology and limitations tab rendered from project docs.
 - Empty-state handling for filtered data and missing optional files.
 
 ## Dashboard Pages And Tabs
 
-1. Overview  
+1. Tổng quan (Overview)  
    Postings by industry, city, work mode, and seniority.
 
-2. Ranking & Scores  
+2. Xếp hạng & Điểm (Ranking & Scores)  
    Filter-aware industry score using the documented formula: `0.50 demand + 0.35 pay + 0.15 salary transparency`.
 
-3. Salary Benchmark  
+3. Chuẩn lương (Salary Benchmark)  
    Median salary min, max, and midpoint by industry, using disclosed salary postings only.
 
-4. Skills Demand  
+4. Nhu cầu kỹ năng (Skills Demand)  
    Top skills overall, top skills by selected industry, and an industry-skill frequency matrix.
 
-5. Trend Explorer  
+5. Xu hướng (Trend Explorer)  
    Posting-date distribution and two-industry comparison. The dashboard warns that real trend claims require at least two collection snapshots.
 
-6. Data Explorer  
+6. Khám phá dữ liệu (Data Explorer)  
    Search, inspect, sort, and download filtered rows.
 
-7. Recommendations  
+7. Khuyến nghị (Recommendations)  
    Cautious action guidance and next steps for moving from sample data to real evidence.
 
-8. Methodology & Limitations  
+8. Phương pháp & Giới hạn (Methodology & Limitations)  
    Project methodology, limitations, data dictionary, and source log.
 
 ## Dashboard Screenshots
@@ -146,8 +147,8 @@ Full limitations: `docs/limitations.md`.
 
 ## Future UI Improvements
 
-- Add richer chart tooltips with Altair only if the dependency policy allows it.
 - Add a real-data readiness banner once ToS-compliant collection is implemented.
+- Optional English UI toggle if the audience widens beyond Vietnamese users.
 
 ## Repo Structure
 

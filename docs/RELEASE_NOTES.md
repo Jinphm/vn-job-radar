@@ -1,4 +1,17 @@
-# Release Notes — VN Job Radar v0.1.0 (2026-07-07)
+# Release Notes — VN Job Radar
+
+## v0.2.0 (2026-07-07) — Vietnamese UI + retro catalog redesign
+
+- Dashboard UI fully in Vietnamese for the primary audience (students/fresh grads).
+- All bar charts are now horizontal (Altair): category names read horizontally,
+  flat per-industry colors, tooltips; salary benchmark is a grouped horizontal chart.
+- Retro "catalog" visual style: black page frame, black hero banner, rotated
+  yellow SAMPLE sticker, single red warning panel, ribbon-style tinted cards,
+  sharp corners, serif body type.
+- Data, pipeline, scoring, and the 38-test suite are unchanged. Data status
+  remains **SAMPLE**.
+
+## v0.1.0 (2026-07-07) — First public release
 
 First public release. **Engineering demo on synthetic SAMPLE data** — not real
 Vietnamese job-market numbers.

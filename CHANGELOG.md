@@ -3,6 +3,29 @@
 All notable changes to VN Job Radar. Format: [Keep a Changelog](https://keepachangelog.com/).
 This project is pre-release; the shipped dataset is **synthetic SAMPLE data**.
 
+## [0.2.0] — 2026-07-07 (Vietnamese UI + retro catalog redesign)
+
+### Changed
+- **Dashboard UI fully translated to Vietnamese** (header, filters, tabs, metric
+  cards, tables, warnings, buttons, empty states) for the primary audience.
+- **Bar charts rebuilt as horizontal Altair charts** — category names read
+  horizontally instead of rotated vertical labels; flat per-industry colors,
+  1px ink strokes, tooltips, deterministic descending sort. Salary benchmark is
+  a grouped horizontal chart (min/mid/max per industry).
+- **Retro "catalog" visual redesign**: literal black page frame, black hero
+  banner with chunky uppercase display type, rotated yellow SAMPLE sticker
+  badge, single red warning panel (red reserved for that panel + theme accent),
+  ribbon-style metric/insight cards (white title bar + tinted body, 1px ink
+  border, sharp corners), serif body type, classic-blue links, cream sidebar.
+- Theme tokens pinned in `.streamlit/config.toml` (light base, red primary,
+  serif font). Multiselect placeholders localized ("Tất cả ngành"…).
+- README + beginner guide updated to the Vietnamese tab/filter names;
+  screenshots re-captured with the new design.
+
+### Unchanged (by design)
+- Scoring still imports `score_industries` from `src.scoring` — no second
+  formula; the 38-test suite passes unchanged.
+
 ## [0.1.0] — 2026-07-07 (Level 4 public release)
 
 First public-ready release. Data status: **SAMPLE** (synthetic). See `docs/RELEASE_NOTES.md`.
