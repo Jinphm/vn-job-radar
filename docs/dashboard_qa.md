@@ -51,4 +51,14 @@ These warnings did not produce a Streamlit exception, blank chart, broken filter
 
 - Data is synthetic sample data, so all insights remain product-demo signals.
 - Mobile QA was limited to a 390x844 smoke pass, not a full device matrix.
-- The committed screenshot uses the current local Streamlit theme; public deployment theme should be checked before final portfolio capture.
+- ~~The committed screenshot uses the current local Streamlit theme~~ Resolved 2026-07-07: light theme is pinned in `.streamlit/config.toml` and all committed screenshots were re-captured with it.
+
+## Browser Smoke — Level 4 release (2026-07-07, Chromium headless via Playwright)
+
+- Page title: `VN Job Radar`. PASS.
+- Data-status badge: `SAMPLE` visible in header; sidebar shows `Status: SAMPLE`. PASS.
+- Salary-disclosure filter: filtered rows change 600/600 -> 400/600 when enabled. PASS.
+- Data Explorer with no-match search term: renders empty state, no traceback/exception. PASS.
+- Console: 0 error-level messages; 0 page errors. PASS.
+- Screenshots re-captured in light theme (desktop 1440x900, Ranking tab, mobile 390x844)
+  with the developer toolbar hidden (`toolbarMode = "viewer"`).
