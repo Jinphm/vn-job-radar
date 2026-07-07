@@ -1,8 +1,14 @@
 # VN Job Radar
 
+> ## ⚠️ SAMPLE DATA — ENGINEERING DEMO
+>
+> The shipped dataset is **100% synthetic** (`is_sample_data=True` on every row). This repo demonstrates a complete, tested data pipeline + dashboard — **not real Vietnamese job-market numbers**. Real, ToS-compliant data collection is the documented next step (`docs/source_log.md`).
+
 VN Job Radar is a reproducible data project and Streamlit dashboard for exploring entry-level job demand, salary transparency, skills, and industry opportunity scores in Vietnam.
 
 Current build status: **SAMPLE DATA**. The shipped dataset is synthetic and exists to demonstrate the pipeline, dashboard, and documentation. Do not use the current numbers as real market evidence.
+
+Public framing (GitHub About / LinkedIn / CV wording): see [`docs/PUBLIC_FRAMING.md`](docs/PUBLIC_FRAMING.md).
 
 ## Target Users
 
@@ -64,9 +70,15 @@ See `docs/data_dictionary.md` for the schema.
 8. Methodology & Limitations  
    Project methodology, limitations, data dictionary, and source log.
 
-## Dashboard Screenshot
+## Dashboard Screenshots
+
+Light theme (pinned in `.streamlit/config.toml`), SAMPLE badge visible:
 
 ![VN Job Radar dashboard (SAMPLE data)](docs/assets/dashboard_screenshot.png)
+
+Ranking & Scores tab (documented scoring formula, filter-aware):
+
+![Ranking & Scores tab (SAMPLE data)](docs/assets/dashboard_ranking_tab.png)
 
 ## How To Run
 
@@ -106,7 +118,7 @@ Then open:
 http://localhost:8501
 ```
 
-The repo includes `.streamlit/config.toml` to disable Streamlit usage statistics for cleaner local runs in restricted environments.
+The repo includes `.streamlit/config.toml` which pins the light theme (consistent screenshots/deploys), hides the developer toolbar for viewers, and disables Streamlit usage statistics.
 
 ## Methodology Summary
 
@@ -132,8 +144,6 @@ Full limitations: `docs/limitations.md`.
 
 ## Future UI Improvements
 
-- Add a light theme config if the public deployment needs consistent screenshot styling.
-- Add optional mobile breakpoint QA screenshots.
 - Add richer chart tooltips with Altair only if the dependency policy allows it.
 - Add a real-data readiness banner once ToS-compliant collection is implemented.
 
