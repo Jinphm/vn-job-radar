@@ -1,5 +1,7 @@
 # UI/UX Review Before Redesign
 
+> **Historical document.** This review describes the dashboard *before* the redesign. The current dashboard is the polished 8-tab version described in `README.md`.
+
 Date reviewed: 2026-07-07  
 Dashboard file reviewed: `dashboard/app.py`  
 Data reviewed: `data/final/vn_job_postings.csv`, `industry_scores.csv`, `skill_demand.csv`
@@ -22,7 +24,7 @@ Secondary users are career advisors, university staff, HR/recruiting teams, and 
 
 ## 3. Current Flow
 
-The current skeleton has a simple linear flow: title, sample-data warning, sidebar filters, KPI row, charts, score table, raw data table, and methodology expander.
+The pre-redesign baseline had a simple linear flow: title, sample-data warning, sidebar filters, KPI row, charts, score table, raw data table, and methodology expander.
 
 This is a good baseline, but the flow is not yet portfolio-ready. The user sees charts before the product explains what decision the dashboard supports. Methodology and limitations are hidden at the bottom, while the sample-data status is central to interpreting every number.
 

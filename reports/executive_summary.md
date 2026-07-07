@@ -9,7 +9,7 @@ Cung cấp cho SV/fresh grad Việt Nam một nguồn dữ liệu trung lập v�
 SV năm 2–4, fresh grad, người chuyển ngành. Phụ: HR, cố vấn hướng nghiệp, trường ĐH.
 
 ## What we built (core)
-Dataset chuẩn hóa + pipeline (collect→clean→validate→score) + dashboard skeleton + docs + tests.
+Dataset chuẩn hóa + pipeline (collect→clean→validate→score) + polished 8-tab Streamlit dashboard (filter-aware, data-status badge, CSV export) + docs + tests (38 passing).
 
 ## Illustrative findings (SAMPLE — không phải thật)
 - 600 tin mẫu, 8 ngành, 6 thành phố; 66,7% công khai lương; lương trung vị (tin công khai) 12,3 triệu VND.

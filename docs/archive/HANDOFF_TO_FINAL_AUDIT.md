@@ -1,5 +1,7 @@
 # HANDOFF TO FINAL AUDIT — VN Job Radar
 
+> **Archived process document.** Internal agent handoff from an earlier iteration; describes the repo state at that time, not the current build. Current state: see README.md and CHANGELOG.md.
+
 ## Project summary
 VN Job Radar — reproducible data project + Streamlit dashboard for entry-level job demand, salary transparency, skills, and industry opportunity scores in Vietnam. **Public root = this folder (`vn-job-radar/`).** Dataset is **synthetic SAMPLE data** this iteration.
 

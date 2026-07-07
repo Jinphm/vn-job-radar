@@ -1,12 +1,14 @@
 # HANDOFF TO CODEX — VN Job Radar
 
+> **Archived process document.** Internal agent handoff from an earlier iteration; describes the repo state at that time, not the current build. Current state: see README.md and CHANGELOG.md.
+
 ## 1. Build status (Claude Code Main Build Team đã làm)
 Core project **chạy được end-to-end**:
 - Repo structure đầy đủ theo spec.
 - Data pipeline: `collect → clean → validate → score → final` — chạy sạch, validation PASS.
 - Dataset **SAMPLE** (600 dòng, `is_sample_data=True`) ở `data/final/`.
 - 5 notebook đã **execute** có output/biểu đồ.
-- Dashboard skeleton Streamlit — headless smoke HTTP 200.
+- Baseline (pre-polish) Streamlit dashboard — headless smoke HTTP 200.
 - Docs + report draft + README + LICENSE + tests (17/17 pass).
 
 ## 2. File quan trọng
@@ -16,7 +18,7 @@ Core project **chạy được end-to-end**:
 | `src/analyze.py` | Orchestrator pipeline (`python -m src.analyze`) |
 | `src/collect_data.py` | Sample generator + `collect_real()` (NotImplemented đến khi verify ToS) |
 | `src/scoring.py` | Industry score 0–100 + skill demand |
-| `dashboard/app.py` | **Dashboard skeleton — Codex polish tại đây** |
+| `dashboard/app.py` | **Baseline dashboard — Codex polish tại đây** |
 | `data/final/*.csv` | Dữ liệu dashboard đọc |
 | `docs/*.md` | methodology, limitations, source_log… |
 
@@ -54,7 +56,7 @@ streamlit run dashboard/app.py # dashboard
 - **Dữ liệu là SAMPLE** — mọi số minh họa, không phải thật.
 - 1 snapshot → trang Trends chưa có dữ liệu thời gian thật (cần ≥2 kỳ).
 - Skill extraction bản mẫu gán sẵn theo ngành (bản thật cần từ điển).
-- Dashboard skeleton, chưa polish; chưa có Altair/Plotly.
+- Dashboard baseline, chưa polish; chưa có Altair/Plotly.
 - Chưa deploy Streamlit Cloud.
 
 ## 8. Acceptance criteria cho Codex

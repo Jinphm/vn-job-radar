@@ -1,5 +1,7 @@
 # Handoff To Codex Review Agent
 
+> **Archived process document.** Internal agent handoff from an earlier iteration; describes the repo state at that time, not the current build. Current state: see README.md and CHANGELOG.md.
+
 Date: 2026-07-07  
 Project: VN Job Radar  
 Scope: UI/UX dashboard redesign, Streamlit QA, README and handoff docs

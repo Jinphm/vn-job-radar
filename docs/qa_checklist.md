@@ -1,6 +1,6 @@
 # QA Checklist — VN Job Radar (build status)
 
-Tick khi PASS. Trạng thái ở lần build core này.
+Tick khi PASS. Trạng thái sau iteration polish + fix (Level 4 build).
 
 ## Data integrity
 - [x] Load dataset không lỗi encoding tiếng Việt.
@@ -10,7 +10,7 @@ Tick khi PASS. Trạng thái ở lần build core này.
 - [x] `salary_max ≥ salary_min` khi cả hai có giá trị.
 - [x] Lương trong `[0,500]` triệu.
 - [x] `skills` là JSON list, lowercase.
-- [x] Không PII (guard email trong validate).
+- [x] Không PII (guard email + phone trong validate).
 - [x] Mọi dòng `is_sample_data=True` (bản mẫu).
 
 ## Pipeline
@@ -26,13 +26,14 @@ Tick khi PASS. Trạng thái ở lần build core này.
 
 ## Dashboard
 - [x] `streamlit run dashboard/app.py` phục vụ HTTP 200 (headless smoke).
-- [x] Có cảnh báo sample data.
-- [x] Sidebar filter + KPI + bảng + chart + methodology expander.
-- [ ] Empty-state 0-row (đã code, Codex xác nhận UI).
-- [ ] Responsive/polish (Codex).
+- [x] Có cảnh báo sample data (badge + banner).
+- [x] 8 tab: Overview, Ranking & Scores, Salary, Skills, Trend, Data Explorer, Recommendations, Methodology.
+- [x] Sidebar filter filter-aware toàn bộ tab.
+- [x] Empty-state 0-row (xác nhận trong `docs/dashboard_qa.md`).
+- [x] Responsive/polish (mobile 390px smoke — `docs/dashboard_qa.md`).
 
 ## Tests
-- [x] 17/17 pytest pass.
+- [x] 38/38 pytest pass (`python -m pytest -q -p no:cacheprovider`).
 
 ## Docs
 - [x] methodology / data_dictionary / source_log / assumptions / limitations có.
