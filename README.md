@@ -73,13 +73,17 @@ See `docs/data_dictionary.md` for the schema.
 
 ## Dashboard Screenshots
 
-Light theme (pinned in `.streamlit/config.toml`), SAMPLE badge visible:
+Light mode (the app follows the viewer's system light/dark preference), SAMPLE badge visible:
 
 ![VN Job Radar dashboard (SAMPLE data)](docs/assets/dashboard_screenshot.png)
 
 Ranking & Scores tab (documented scoring formula, filter-aware):
 
 ![Ranking & Scores tab (SAMPLE data)](docs/assets/dashboard_ranking_tab.png)
+
+Dark mode (design tokens audited per mode):
+
+![Dark mode (SAMPLE data)](docs/assets/dashboard_dark_mode.png)
 
 ## How To Run
 
@@ -121,7 +125,7 @@ Then open:
 http://localhost:8501
 ```
 
-The repo includes `.streamlit/config.toml` which pins the light theme (consistent screenshots/deploys), hides the developer toolbar for viewers, and disables Streamlit usage statistics.
+The repo includes `.streamlit/config.toml` which hides the developer toolbar for viewers and disables Streamlit usage statistics. There is intentionally no pinned theme: the app follows the viewer's system light/dark preference, and `dashboard/app.py` applies matching design tokens per mode.
 
 ## Methodology Summary
 

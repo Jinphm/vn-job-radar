@@ -5,12 +5,6 @@ gatherUsageStats = false
 [client]
 toolbarMode = "viewer"
 
-# Light theme pinned so local runs, deploys, and portfolio screenshots look identical.
-# Retro catalog palette: black ink, white canvas, serif body, red reserved for accents.
-[theme]
-base = "light"
-primaryColor = "#e91d2a"
-backgroundColor = "#ffffff"
-secondaryBackgroundColor = "#f5f2e9"
-textColor = "#000000"
-font = "serif"
+# No [theme] section on purpose: the app follows the viewer's system
+# light/dark preference, and dashboard/app.py reads st.context.theme.type to
+# apply matching design tokens (colors are audited per mode there).

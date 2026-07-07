@@ -47,13 +47,52 @@ FOOTER_DISCLAIMER = (
     "tư vấn chính thức về nghề nghiệp, lương hay thị trường lao động."
 )
 
-# --- Retro catalog palette (flat fills, sharp corners) ----------------------
-INK = "#000000"
-CANVAS = "#ffffff"
+# --- Theme detection (light/dark) -------------------------------------------
+def _theme_type() -> str:
+    try:
+        return str(st.context.theme.type or "light")
+    except Exception:
+        return "light"
+
+
+IS_DARK = _theme_type() == "dark"
+
+# --- Typography tokens (Vietnamese-friendly stacks) --------------------------
+# Copernicus / Tiempos / StyreneB are commercial; web-safe stand-ins with full
+# Vietnamese diacritic support are loaded from Google Fonts in inject_css().
+FONT_DISPLAY = "Copernicus, 'Tiempos Headline', 'Source Serif 4', Georgia, serif"
+FONT_UI = "StyreneB, Inter, 'Segoe UI', Arial, sans-serif"
+FONT_MONO = "'JetBrains Mono', ui-monospace, Consolas, monospace"
+
+# --- Catalog palette, theme-aware tokens (flat fills, sharp corners) ---------
 RED = "#e91d2a"          # reserved: SAMPLE warning panel + theme accent only
 YELLOW = "#fcc20f"       # sticker yellow (SAMPLE badge)
-LINK_BLUE = "#0000ee"
-GRID = "#eceadf"
+HERO_BG = "#000000"
+HERO_INK = "#f5f1e8"
+CARD_BODY_INK = "#141413"  # pastel tint bodies always carry dark ink
+
+if IS_DARK:
+    CANVAS = "#211f1c"        # page background
+    SURFACE = "#2a2722"       # sidebar / chart panel
+    INK = "#ece7dc"           # primary text
+    MUTED = "#b3ac9d"         # secondary text
+    FRAME = "#ece7dc"         # page frame + hairlines (ivory on dark)
+    GRID = "#3d3a30"
+    LINK_BLUE = "#9db8ff"
+    BTN_BG, BTN_INK = "#ece7dc", "#141413"
+    TITLEBAR_BG, TITLEBAR_INK = "#141413", "#ece7dc"
+    CHART_BG = "#2a2722"
+else:
+    CANVAS = "#ffffff"
+    SURFACE = "#f5f2e9"
+    INK = "#141413"
+    MUTED = "#5f594c"
+    FRAME = "#000000"
+    GRID = "#eceadf"
+    LINK_BLUE = "#0000ee"
+    BTN_BG, BTN_INK = "#141413", "#ffffff"
+    TITLEBAR_BG, TITLEBAR_INK = "#ffffff", "#141413"
+    CHART_BG = "#ffffff"
 
 # 8 catalog tints — one per industry, reused across every chart and card.
 INDUSTRY_TINTS = {
@@ -75,35 +114,50 @@ def industry_color(name: object) -> str:
 
 
 def inject_css() -> None:
-    st.markdown(
+    from string import Template
+
+    css = Template(
         """
         <style>
-        /* ---- page frame: the literal black border around everything ---- */
+        @import url('https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400&display=swap');
+
+        /* ---- page frame: the literal border around everything ---- */
         .stApp {
-            border: 8px solid #000000;
-            background: #ffffff;
+            border: 8px solid $FRAME;
+            background: $CANVAS;
         }
         .block-container {
             max-width: 1280px;
             padding-top: 2.4rem;
             padding-bottom: 2rem;
         }
-        /* ---- type: chunky sans display, serif body ---- */
-        html, body, .stApp, .stMarkdown p, .stMarkdown li {
-            font-family: "Times New Roman", Times, serif;
+        /* ---- type system: serif display, sans UI/body, mono code ---- */
+        html, body, .stApp, .stMarkdown p, .stMarkdown li, .stCaption, label, input {
+            font-family: $FONT_UI;
         }
-        h1, h2, h3, h4, h5, h6 {
-            font-family: "Arial Black", "Arial Bold", Arial, sans-serif;
-            font-weight: 900 !important;
-            text-transform: uppercase;
-            letter-spacing: 0;
-            color: #000000;
+        .stApp, .stMarkdown p, .stMarkdown li { color: $INK; }
+        .stMarkdown p, .stMarkdown li { font-size: 1rem; line-height: 1.55; }
+        code, pre, kbd { font-family: $FONT_MONO; }
+        h1, h2, h3 {
+            font-family: $FONT_DISPLAY;
+            font-weight: 400 !important;
+            text-transform: none;
+            color: $INK;
         }
-        a, a:visited { color: #0000ee !important; text-decoration: underline; }
-        /* ---- hero: black top banner ---- */
+        h1 { font-size: 2.25rem; letter-spacing: -0.5px; line-height: 1.15; }
+        h2 { font-size: 1.75rem; letter-spacing: -0.3px; line-height: 1.2; }
+        h3 { font-size: 1.55rem; letter-spacing: -0.3px; line-height: 1.2; }
+        h4, h5, h6 {
+            font-family: $FONT_UI;
+            font-weight: 500 !important;
+            font-size: 1.1rem;
+            color: $INK;
+        }
+        a, a:visited { color: $LINK_BLUE !important; text-decoration: underline; }
+        /* ---- hero: black top banner (both modes) ---- */
         .hero {
-            background: #000000;
-            border: none;
+            background: $HERO_BG;
+            border: 1px solid $FRAME;
             border-radius: 0;
             padding: 1.15rem 1.4rem 1.05rem;
             margin-bottom: 0.9rem;
@@ -111,25 +165,29 @@ def inject_css() -> None:
         }
         .eyebrow {
             color: #fcc20f;
-            font-family: Helvetica, Arial, sans-serif;
-            font-size: 0.75rem;
-            font-weight: 700;
-            letter-spacing: 0.14em;
+            font-family: $FONT_UI;
+            font-size: 0.72rem;
+            font-weight: 500;
+            letter-spacing: 1.5px;
             text-transform: uppercase;
-            margin-bottom: 0.2rem;
+            margin-bottom: 0.25rem;
         }
         .hero h1 {
-            color: #ffffff !important;
-            font-family: "Arial Black", Arial, sans-serif;
-            font-size: 2.3rem;
-            line-height: 1.0;
-            margin: 0 0 0.4rem;
-            text-transform: uppercase;
+            color: $HERO_INK !important;
+            font-family: $FONT_DISPLAY;
+            font-size: 2.9rem;
+            font-weight: 400;
+            letter-spacing: -1px;
+            line-height: 1.05;
+            margin: 0 0 0.45rem;
+            text-transform: none;
         }
         .hero p {
-            color: #f2efe9;
-            font-size: 1.02rem;
-            margin: 0 0 0.8rem;
+            color: #d9d4c7;
+            font-family: $FONT_UI;
+            font-size: 1.0rem;
+            line-height: 1.55;
+            margin: 0 0 0.85rem;
             max-width: 860px;
         }
         .badge-row {
@@ -141,10 +199,15 @@ def inject_css() -> None:
         .badge, .pill {
             border-radius: 0;
             display: inline-block;
-            font-family: Helvetica, Arial, sans-serif;
+            font-family: $FONT_UI;
             font-size: 0.76rem;
-            font-weight: 700;
+            font-weight: 500;
             padding: 0.26rem 0.6rem;
+        }
+        .badge {
+            font-size: 0.72rem;
+            font-weight: 600;
+            letter-spacing: 1.5px;
             text-transform: uppercase;
         }
         .badge.sample {
@@ -168,58 +231,60 @@ def inject_css() -> None:
             background: #ffffff;
             border: 1px solid #000000;
             color: #000000;
-            text-transform: none;
-            font-family: "Times New Roman", Times, serif;
-            font-weight: 400;
         }
         /* ---- red CTA panel: one per page, reserved for the SAMPLE warning ---- */
         .cta-red {
             background: #e91d2a;
-            border: 1px solid #000000;
+            border: 1px solid $FRAME;
             border-radius: 0;
             color: #fff8e1;
+            font-family: $FONT_UI;
             font-size: 1.0rem;
-            line-height: 1.5;
+            line-height: 1.55;
             margin: 0 0 1rem;
             padding: 0.85rem 1rem;
         }
         .cta-red strong { color: #ffffff; }
-        /* ---- ribbon cards: white title bar + tinted body, 1px ink border ---- */
+        .cta-red code { background: #ffffff; color: #141413; padding: 0 0.3rem; }
+        /* ---- ribbon cards: title bar + pastel tinted body, 1px ink border ---- */
         .metric-card, .insight-card, .rec-card {
-            background: #ffffff;
-            border: 1px solid #000000;
+            background: $TITLEBAR_BG;
+            border: 1px solid $FRAME;
             border-radius: 0;
             box-shadow: none;
             height: 100%;
             padding: 0;
         }
         .metric-label, .card-title {
-            background: #ffffff;
-            border-bottom: 1px solid #000000;
-            color: #000000;
-            font-family: Helvetica, Arial, sans-serif;
-            font-size: 0.78rem;
-            font-weight: 700;
+            background: $TITLEBAR_BG;
+            border-bottom: 1px solid $FRAME;
+            color: $TITLEBAR_INK;
+            font-family: $FONT_UI;
+            font-size: 0.72rem;
+            font-weight: 500;
+            letter-spacing: 1.5px;
             margin: 0;
-            padding: 0.4rem 0.7rem;
+            padding: 0.42rem 0.7rem;
             text-transform: uppercase;
         }
         .metric-value {
-            color: #000000;
-            font-family: "Arial Black", Arial, sans-serif;
-            font-size: 1.5rem;
-            font-weight: 900;
-            line-height: 1.1;
+            color: $CARD_BODY_INK;
+            font-family: $FONT_DISPLAY;
+            font-size: 1.75rem;
+            font-weight: 400;
+            letter-spacing: -0.3px;
+            line-height: 1.15;
             padding: 0.5rem 0.7rem 0.1rem;
         }
         .metric-help, .card-body {
-            color: #1a1a1a;
-            font-size: 0.86rem;
-            line-height: 1.42;
+            color: $CARD_BODY_INK;
+            font-family: $FONT_UI;
+            font-size: 0.85rem;
+            line-height: 1.45;
             padding: 0.15rem 0.7rem 0.6rem;
         }
         .card-body { padding-top: 0.5rem; }
-        /* tinted card bodies (set per-card inline via class tint-N) */
+        /* pastel tint bodies — always dark ink inside (both modes) */
         .tint-0 .metric-value, .tint-0 .metric-help, .tint-0 .card-body { background: #dfe3f5; }
         .tint-1 .metric-value, .tint-1 .metric-help, .tint-1 .card-body { background: #f0d3d3; }
         .tint-2 .metric-value, .tint-2 .metric-help, .tint-2 .card-body { background: #f5ddca; }
@@ -230,42 +295,47 @@ def inject_css() -> None:
         .tint-7 .metric-value, .tint-7 .metric-help, .tint-7 .card-body { background: #e4eeda; }
         .summary-callout {
             background: #e2e7d3;
-            border: 1px solid #000000;
+            border: 1px solid $FRAME;
             border-radius: 0;
-            color: #000000;
-            line-height: 1.5;
+            color: #141413;
+            font-family: $FONT_UI;
+            line-height: 1.55;
             margin: 0.75rem 0 1.1rem;
             padding: 0.9rem 1rem;
         }
         .small-note {
-            color: #333333;
+            color: $MUTED;
             font-size: 0.84rem;
             line-height: 1.45;
         }
-        /* ---- tabs: uppercase Helvetica labels ---- */
+        /* ---- tabs: medium-weight sans labels ---- */
         div[data-testid="stTabs"] button p {
-            font-family: Helvetica, Arial, sans-serif;
-            font-weight: 700;
-            text-transform: uppercase;
-            font-size: 0.78rem;
+            font-family: $FONT_UI;
+            font-weight: 500;
+            text-transform: none;
+            font-size: 0.88rem;
         }
         /* ---- sidebar: paper panel with ink divider ---- */
         section[data-testid="stSidebar"] {
-            border-right: 2px solid #000000;
+            background: $SURFACE;
+            border-right: 2px solid $FRAME;
         }
-        section[data-testid="stSidebar"] .small-note { color: #333333; }
+        section[data-testid="stSidebar"] h2 {
+            font-size: 1.35rem;
+        }
+        section[data-testid="stSidebar"] .small-note { color: $MUTED; }
         /* ---- flatten widget chrome: sharp corners everywhere ---- */
         .stDownloadButton button, .stButton button {
-            background: #000000 !important;
-            border: 1px solid #000000 !important;
+            background: $BTN_BG !important;
+            border: 1px solid $FRAME !important;
             border-radius: 0 !important;
-            color: #ffffff !important;
-            font-family: Helvetica, Arial, sans-serif !important;
-            font-weight: 700 !important;
-            text-transform: uppercase;
+            color: $BTN_INK !important;
+            font-family: $FONT_UI !important;
+            font-weight: 500 !important;
+            text-transform: none;
         }
         div[data-testid="stAlert"] {
-            border: 1px solid #000000;
+            border: 1px solid $FRAME;
             border-radius: 0;
         }
         div[data-baseweb="select"] > div,
@@ -275,13 +345,30 @@ def inject_css() -> None:
             border-radius: 0 !important;
         }
         div[data-testid="stExpander"] {
-            border: 1px solid #000000;
+            border: 1px solid $FRAME;
             border-radius: 0;
         }
         </style>
-        """,
-        unsafe_allow_html=True,
+        """
+    ).substitute(
+        FRAME=FRAME,
+        CANVAS=CANVAS,
+        SURFACE=SURFACE,
+        INK=INK,
+        MUTED=MUTED,
+        LINK_BLUE=LINK_BLUE,
+        HERO_BG=HERO_BG,
+        HERO_INK=HERO_INK,
+        BTN_BG=BTN_BG,
+        BTN_INK=BTN_INK,
+        TITLEBAR_BG=TITLEBAR_BG,
+        TITLEBAR_INK=TITLEBAR_INK,
+        CARD_BODY_INK=CARD_BODY_INK,
+        FONT_DISPLAY=FONT_DISPLAY,
+        FONT_UI=FONT_UI,
+        FONT_MONO=FONT_MONO,
     )
+    st.markdown(css, unsafe_allow_html=True)
 
 
 def file_mtime(path: Path) -> float | None:
@@ -599,9 +686,9 @@ def render_hbar_chart(
                 alt.Tooltip("value:Q", title="Giá trị", format=value_format),
             ],
         )
-        .properties(height=height, background=CANVAS)
-        .configure_view(stroke=INK, strokeWidth=1)
-        .configure_axis(labelFont="Helvetica", titleFont="Helvetica")
+        .properties(height=height, background=CHART_BG)
+        .configure_view(stroke=FRAME, strokeWidth=1)
+        .configure_axis(labelFont="Inter", titleFont="Inter", titleColor=INK)
     )
     st.altair_chart(chart, use_container_width=True, theme=None)
     st.caption(caption)
@@ -651,7 +738,7 @@ def render_grouped_hbar_chart(
             color=alt.Color(
                 "metric:N",
                 scale=alt.Scale(domain=list(value_cols.values()), range=colors),
-                legend=alt.Legend(title=None, orient="top", labelFont="Helvetica"),
+                legend=alt.Legend(title=None, orient="top", labelFont="Inter", labelColor=INK),
             ),
             tooltip=[
                 alt.Tooltip(f"{group_col}:N", title="Nhóm"),
@@ -659,9 +746,9 @@ def render_grouped_hbar_chart(
                 alt.Tooltip("value:Q", title="Giá trị", format=",.1f"),
             ],
         )
-        .properties(height=height, background=CANVAS)
-        .configure_view(stroke=INK, strokeWidth=1)
-        .configure_axis(labelFont="Helvetica", titleFont="Helvetica")
+        .properties(height=height, background=CHART_BG)
+        .configure_view(stroke=FRAME, strokeWidth=1)
+        .configure_axis(labelFont="Inter", titleFont="Inter", titleColor=INK)
     )
     st.altair_chart(chart, use_container_width=True, theme=None)
     st.caption(caption)

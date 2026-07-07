@@ -3,6 +3,26 @@
 All notable changes to VN Job Radar. Format: [Keep a Changelog](https://keepachangelog.com/).
 This project is pre-release; the shipped dataset is **synthetic SAMPLE data**.
 
+## [0.3.0] — 2026-07-07 (Typography system + dark mode)
+
+### Changed
+- **New type system** (Vietnamese-friendly): serif display headings
+  (Copernicus/Tiempos stack → Source Serif 4 web fallback, weight 400,
+  negative letter-spacing), Inter for UI/body, JetBrains Mono for code —
+  loaded from Google Fonts with full Vietnamese diacritics. Replaces the
+  Arial Black / Times Roman pairing which rendered Vietnamese poorly.
+- **Dark mode support with per-mode color audit**: the app now reads
+  `st.context.theme.type` and applies a dedicated token set per mode
+  (canvas/surface/ink/muted/frame/grid/link/button/title-bar/chart
+  backgrounds). Pastel card bodies keep dark ink in both modes; page frame
+  and hairlines flip to ivory on dark; links use #9db8ff on dark. Fixes
+  text rendering with same-as-background colors in dark mode.
+- Removed the pinned `[theme]` from `.streamlit/config.toml` on purpose —
+  the app follows the viewer's system light/dark preference and the CSS
+  tokens follow the same signal.
+- README screenshots re-captured (light, ranking, dark, mobile); added a
+  dark-mode screenshot.
+
 ## [0.2.0] — 2026-07-07 (Vietnamese UI + retro catalog redesign)
 
 ### Changed
