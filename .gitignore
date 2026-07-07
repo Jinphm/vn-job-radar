@@ -1,6 +1,8 @@
-# Data: keep structure, ignore heavy/raw artifacts (sample data is regenerated)
+# Data: keep structure, ignore regenerable artifacts (only data/final/ ships).
+# raw/interim/cleaned are rebuilt deterministically by `python -m src.analyze`.
 data/raw/*
 data/interim/*
+data/cleaned/*
 !data/**/.gitkeep
 
 # Python

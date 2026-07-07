@@ -13,7 +13,7 @@ Trạng thái sau iteration Fix Team (Codex review). Issue nào chưa sửa ghi 
 | ID | Severity | Issue | Quyết định |
 |---|---|---|---|
 | RCT-012 | Low | Parent-level specs (`REPO_STRUCTURE.md`…) mô tả cấu trúc/`config/`/`.env.example`/Kaggle link chưa tồn tại | Public root = `vn-job-radar/`. Các spec đó nằm ở thư mục cha, **ngoài public scope**, giữ làm planning artifact. Không publish. |
-| — | — | `data/cleaned/*.csv` được track (không chỉ raw) | Chấp nhận: là sample an toàn, tái tạo được; không PII. Có thể ignore sau nếu muốn gọn. |
+| — | — | `data/cleaned/*.csv` được track (không chỉ raw) | **Đã ignore (Level 4).** Repo chỉ ship `data/final/` cho demo; `raw/interim/cleaned` tái tạo deterministic bằng `python -m src.analyze` (seed=42). Lý do: tránh ship 2 bản copy của cùng dataset, giảm noise diff khi regenerate. |
 
 ## Structural / environment
 - **Parent `.git` hỏng:** thư mục cha `Project/` có `.git` rỗng/không hợp lệ → `git status` ở cha vẫn fatal. Không đụng tới (có thể do harness). Public repo là `vn-job-radar/` với git init hợp lệ riêng.
