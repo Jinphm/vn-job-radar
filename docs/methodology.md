@@ -16,6 +16,14 @@ Thứ tự bắt buộc (ToS-first):
 
 Bật thật: cài đặt `collect_data.collect_real()`, ghi raw vào `data/raw/`, set `IS_SAMPLE_DATA_DEFAULT = False` trong `config.py`.
 
+### Kết quả verify 2026-07-07 (Phase B1)
+Đã đọc robots.txt + ToS của TopCV, VietnamWorks, JobsGO, ITviec (chi tiết + trích dẫn
+trong `docs/source_log.md`). **Cả 4 nguồn: DENY** — robots.txt không chặn job pages,
+nhưng ToS cấm (hoặc không cho phép rõ ràng) thu thập tự động/tái sử dụng dữ liệu.
+Do đó `collect_real()` chưa bật; **fallback được chọn**: (1) xin phép chính thức từng
+nguồn, hoặc (2) public dataset có license rõ, hoặc (3) manual sample có ghi nguồn.
+Dataset ship vẫn là SAMPLE cho tới khi một fallback hoàn tất hợp lệ.
+
 ## Processing pipeline
 `collect → clean → validate → score → final` (chạy `python -m src.analyze`).
 - **Clean** (`clean_data.py`): bỏ trùng `job_id`; coerce enum; số hóa lương; **USD → triệu VND** theo tỷ giá cố định (1 USD = 26.000 VND, chốt 2026-07-07); đảo `salary_min/max` nếu ngược; chuẩn hóa `skills` về JSON list; tính lại `salary_is_disclosed`.

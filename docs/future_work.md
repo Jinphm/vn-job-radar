@@ -1,10 +1,20 @@
 # Future Work — VN Job Radar
 
-## Phase 1 — Real data (thay sample)
-- Verify robots.txt/ToS từng nguồn (source_log).
-- Cài `collect_real()`: fetch throttled + parse; set `IS_SAMPLE_DATA_DEFAULT=False`.
-- Fallback: public dataset/manual sample/API hợp pháp nếu bị chặn.
-- Nâng skill extraction: regex + `config/skills_dictionary.yaml`, rồi `underthesea`/PhoBERT.
+Cập nhật 2026-07-07 (sau Level 4 release).
+
+## Phase 1 — Real data (thay sample) — ĐANG Ở ĐÂY
+- [x] Verify robots.txt/ToS 4 nguồn ứng viên (2026-07-07, `docs/source_log.md`):
+      **cả 4 DENY** theo ToS → không scrape trực tiếp.
+- [ ] Gửi email xin phép chính thức TopCV/VietnamWorks/JobsGO/ITviec
+      (mục đích phi thương mại, throttle, field công khai, không PII).
+      Nếu được văn bản chấp thuận → cài `collect_real()` cho nguồn đó.
+- [ ] Song song: chọn public dataset có license rõ (Kaggle/open data),
+      kiểm license + attribution, map về schema hiện tại.
+- [ ] Khi có data thật: set `IS_SAMPLE_DATA_DEFAULT=False`, cập nhật
+      `is_sample_data`/`confidence_level` từng dòng, đổi badge SAMPLE → REAL/MIXED.
+- [ ] User validation: khảo sát ≥20 SV/fresh grad về pain tìm việc
+      (Google Form) → tóm tắt vào `reports/final_report.md` + backlog v2.
+- [ ] Nâng skill extraction: regex + `config/skills_dictionary.yaml`, rồi `underthesea`/PhoBERT.
 
 ## Phase 2 — Depth
 - Thu ≥2 kỳ snapshot → mở phân tích xu hướng theo thời gian.

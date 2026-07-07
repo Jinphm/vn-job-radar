@@ -3,7 +3,37 @@
 All notable changes to VN Job Radar. Format: [Keep a Changelog](https://keepachangelog.com/).
 This project is pre-release; the shipped dataset is **synthetic SAMPLE data**.
 
-## [Unreleased]
+## [0.1.0] — 2026-07-07 (Level 4 public release)
+
+First public-ready release. Data status: **SAMPLE** (synthetic). See `docs/RELEASE_NOTES.md`.
+
+### Added
+- `docs/PUBLIC_FRAMING.md` — canonical GitHub About / LinkedIn / CV wording,
+  LinkedIn post draft, portfolio bullets, Kaggle description template
+  (pending real data).
+- `docs/RELEASE_NOTES.md` — v0.1.0 release notes.
+- Second README screenshot (Ranking & Scores tab); light theme + viewer toolbar
+  pinned in `.streamlit/config.toml`.
+- `.env.example` placeholder for future ToS-first collection (no secrets).
+- ToS-first verification of 4 candidate sources (TopCV, VietnamWorks, JobsGO,
+  ITviec) recorded in `docs/source_log.md` with verdicts — all 4 **DENY**
+  automated collection; fallback path documented. No crawling performed.
+
+### Changed
+- README opens with a prominent SAMPLE DATA / engineering demo banner.
+- Doc drift fixed: "dashboard skeleton" wording replaced with the real polished
+  8-tab dashboard description everywhere; QA checklist reflects 38 tests/8 tabs.
+- Internal agent handoff docs archived to `docs/archive/` with historical notes.
+- `data/cleaned/*` no longer tracked — only `data/final/` ships; the pipeline
+  regenerates the rest deterministically (reason in `docs/known_issues.md`).
+- `docs/future_work.md` roadmap updated with Phase B1 outcome and next steps.
+
+### Fixed
+- Test isolation: `test_pipeline_runs_and_validates` now writes pipeline output
+  to a temp directory — running pytest no longer overwrites the shipped 600-row
+  dataset with the 120-row test run.
+
+## [Unreleased → folded into 0.1.0]
 
 ### Fixed (Codex Review Team — RCT issues)
 - **RCT-001** Repo/release scope: chose `vn-job-radar/` as the public root; initialised a valid git repo here so `git status` runs clean. Planning specs/`.agents`/`.claude` at the parent folder are **out of public scope**. Cleaned `__pycache__`, `.pytest_cache`, `*.pyc` from the working tree.
